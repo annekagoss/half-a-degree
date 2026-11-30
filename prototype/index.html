@@ -54,7 +54,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .centre{position:relative}
 .centre canvas{position:absolute;image-rendering:pixelated;image-rendering:crisp-edges;cursor:grab;touch-action:none}
 .centre canvas.dragging{cursor:grabbing}
-.dl{position:absolute;left:0;top:0;font-size:12px;white-space:nowrap;color:var(--muted);pointer-events:none;line-height:1.25}
+.dl{position:absolute;left:0;top:0;font-size:12px;white-space:nowrap;color:var(--muted);line-height:1.25;background:none;border:0;padding:1px 2px;min-height:0;border-radius:4px;cursor:pointer;font-family:inherit;text-align:left}
+.dl:hover,.dl:focus-visible{background:#0a1020cc;color:var(--ink);outline:1px solid var(--acc)}
 .dl b{color:var(--ink);font-weight:600}
 .tight .dl:not(.in) b{display:block}.tight .dl:not(.in){text-align:center}
 .dl.in{font-size:11px;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}
@@ -99,6 +100,20 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .info{min-height:22px;min-width:22px;padding:0 6px;border-radius:999px;font-size:12px;line-height:20px;vertical-align:2px;margin-left:4px;background:#16213a;color:var(--muted);font-weight:600}
 .stat small .info{min-height:18px;min-width:18px;line-height:16px;font-size:11px}
 #pop{position:fixed;z-index:20;max-width:340px;background:#0a1020;border:1px solid var(--acc);border-radius:10px;padding:12px 14px;font-size:14px;box-shadow:0 8px 24px #000a}
+#pop.wide{max-width:400px}
+#pop .wk{font-size:12px;color:var(--muted);margin-top:-4px}
+#pop .wby{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);background:#ffffff08;border-radius:8px;padding:6px 8px}#pop .wby span:first-child{color:var(--ink);font-weight:600}#pop .wby b{color:var(--ink)}
+#pop .wh{margin:8px 0 2px;font-weight:600}#pop .wh small{font-weight:400}
+#pop .wl{margin:0 0 6px;padding-left:16px;font-size:13px;color:var(--muted)}#pop .wl b{color:var(--ink);font-weight:600}#pop .wl li{margin:2px 0}
+.wdg{font-size:12px;color:var(--muted);margin:4px 0}.wdg b{color:var(--ink);font-weight:600}
+.wchip{display:inline;background:none;border:0;padding:0;min-height:0;font:inherit;color:var(--safe);text-decoration:underline dotted;cursor:pointer}
+.dtab{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.dtab th,.dtab td{padding:2px 0;border-bottom:1px dotted var(--edge);text-align:right;white-space:nowrap}
+.dtab th[scope=row],.dtab thead th:first-child{text-align:left}
+.dtab thead th{font-size:11px;color:var(--muted);font-weight:600;padding-top:8px}.dtab td{padding-left:8px}.dtab td:last-child{color:var(--muted)}
+.dtab .wn{background:none;border:0;padding:0;min-height:0;font:inherit;color:var(--ink);cursor:pointer;text-align:left}.dtab .wn:hover{color:var(--acc);text-decoration:underline dotted}
+.info.wq{margin-left:8px;padding:0 10px;vertical-align:0}
+.wleg button{display:flex;justify-content:space-between;gap:8px;border:0;border-bottom:1px dotted var(--edge);border-radius:0;background:none;padding:2px 0;min-height:0;font:inherit;color:inherit;text-align:left;cursor:pointer}.wleg button:hover span{color:var(--acc)}
 #pop h3{margin-bottom:6px}#pop p{margin:0 0 6px;color:var(--ink)}#pop small{color:var(--muted)}
 .plan h2{font-size:18px;margin-bottom:8px}
 .planrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
@@ -206,7 +221,7 @@ textarea{width:100%;min-height:180px;background:#0a1020;color:var(--ink);border:
       <li><b>1 · Budget and rules:</b> switch rules on or off. Each uses up some public support every year it's in force. Governments pay into your budget according to public support, so rules cost money as well as support; a carbon tax adds revenue that shrinks as emissions fall. Every option shows where it would take your world by 2050 before you pick it.</li>
       <li><b>2 · Research and build:</b> fund technologies ($30bn a year each) to speed them through their stages, and spend your budget on projects in the regions. Read each card's catch: upfront emissions, grid slots, fire risk, reservoir methane.</li>
       <li><b>3 · End the year</b> with the button at the top. Projects finish building, the Earth responds on the dashboard, and events may ask you to choose.</li>
-      <li><b>Read the dashboard:</b> the Earth spins inside the doughnut. Coral wedges outside the green ring are planetary boundaries you're overshooting; coral wedges inside it are people falling short. The instrument panels on either side start folded: tap a panel's title to open it, and tap again to fold it away.</li>
+      <li><b>Read the dashboard:</b> the Earth spins inside the doughnut. Coral wedges outside the green ring are planetary boundaries you're overshooting; coral wedges inside it are people falling short. Tap any wedge to see what it measures and which rules, projects and research move it; every option also shows which wedges it changes by 2050. The instrument panels on either side start folded: tap a panel's title to open it, and tap again to fold it away.</li>
     </ol>
     <p class="note">A good first turn: methane rules on and a moderate carbon tax, then build solar in the Petro Bloc, protect standing forest in the Rising Giant, and methane capture in the Petro Bloc.</p>
   </details>
@@ -228,7 +243,7 @@ textarea{width:100%;min-height:180px;background:#0a1020;color:var(--ink);border:
         <canvas id="globe" width="256" height="256" tabindex="0" role="img" aria-label="Pixel Earth inside the doughnut of social and planetary boundaries. Drag the Earth or use the arrow keys to turn it."></canvas>
         <div id="dlabels"></div>
       </div>
-      <p class="cap" style="margin:0;justify-content:center"><span><i class="sw" style="background:#ff7f6b"></i>Your world</span><span><i class="sw" style="border:1px dotted #e7ecf6"></i>No action</span><span><i class="sw" style="background:#3fd18a"></i>Safe and just space</span></p>
+      <p class="cap" style="margin:0;justify-content:center"><span><i class="sw" style="background:#ff7f6b"></i>Your world</span><span><i class="sw" style="border:1px dotted #e7ecf6"></i>No action</span><span><i class="sw" style="background:#3fd18a"></i>Safe and just space</span><button class="info wq" data-info="dough">What is the doughnut?</button></p>
       <div class="gctl" role="group" aria-label="Globe layer">
         <button id="lbio" aria-pressed="false">Biomes</button><button id="lanom" class="primary" aria-pressed="true">Warming since pre-industrial</button>
       </div>
@@ -339,12 +354,15 @@ const PROJ=[
 const PJ=Object.fromEntries(PROJ.map(p=>[p.id,p]));
 const TC=Object.fromEntries(TECHS.map(t=>[t.id,t]));
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+// Technology breakthroughs draw from their own stream per technology and year, so funding one
+// technology never reshuffles the luck of another (keeps projections comparable).
+const h01=a=>{let t=(a+0x6D2B79F5)|0;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296};
 const rand=st=>{st.rs=(st.rs+0x6D2B79F5)|0;let t=st.rs;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296};
 function newState(seed,ghost){
  const reg={};REGIONS.forEach(r=>reg[r.id]={gdp:1,eiI:1,ciI:1,base:r.e0,E:r.e0});
  const rules={};RULES.forEach(r=>rules[r.id]={lvl:0,since:CFG.start});
  const tech={};TECHS.forEach(t=>tech[t.id]={stage:t.stage,yrs:0,funded:false});
- const st={year:CFG.start,ghost:!!ghost,rs:seed|0,T:CFG.T0,ppm:CFG.ppm0,cum:0,E:0,money:contrib(CFG.mandate0),inc:{contrib:contrib(CFG.mandate0),tax:0,finance:0,pen:0,carry:0},mandate:CFG.mandate0,mnote:[],finance:0,pen:0,solarMult:1,solarBan:false,reg,rules,tech,proj:[],rest:REST.fossil,land:REST.land,soc:{energy:0.80,food:0.87,health:0.84,income:0.74},landOS:0.33,np:1.4,hist:[],log:[],pending:null,over:false};
+ const st={year:CFG.start,ghost:!!ghost,rs:seed|0,tb:seed|0,T:CFG.T0,ppm:CFG.ppm0,cum:0,E:0,money:contrib(CFG.mandate0),inc:{contrib:contrib(CFG.mandate0),tax:0,finance:0,pen:0,carry:0},mandate:CFG.mandate0,mnote:[],finance:0,pen:0,solarMult:1,solarBan:false,reg,rules,tech,proj:[],rest:REST.fossil,land:REST.land,soc:{energy:0.80,food:0.87,health:0.84,income:0.74},landOS:0.33,np:1.4,hist:[],log:[],pending:null,over:false};
  st.E=REGIONS.reduce((s,r)=>s+r.e0,0)+st.rest+st.land;
  st.hist.push({year:st.year,T:st.T,E:st.E,ppm:st.ppm,north:REGIONS[0].e0,petro:REGIONS[1].e0,rising:REGIONS[2].e0,rest:st.rest,land:st.land,rem:0});
  return st}
@@ -386,8 +404,8 @@ function resolve(st,key){const p=st.pending;if(!p)return;let t='';
 function step(st){
  const y=st.year,ev=[],prevE=st.E;st.solarMult=1;st.solarBan=false;
  if(!st.ghost){TECHS.forEach(T=>{const t=st.tech[T.id];if(t.funded){if(st.money>=CFG.fundCost)st.money-=CFG.fundCost;else{t.funded=false;ev.push(`Not enough budget to keep funding ${T.name}.`)}}})}
- TECHS.forEach(T=>{const t=st.tech[T.id];if(t.stage>=3){t.funded=false;return}t.yrs++;
-  if(t.yrs>=T.minY[t.stage]){const p=T.speculative?(t.funded?0.05:0.01):(t.funded?0.35:0.12);if(rand(st)<p){t.stage++;t.yrs=0;if(!st.ghost)ev.push(`${T.name} reaches ${STAGES[t.stage].toLowerCase()}.`)}}});
+ TECHS.forEach((T,ti)=>{const t=st.tech[T.id];if(t.stage>=3){t.funded=false;return}t.yrs++;
+  if(t.yrs>=T.minY[t.stage]){const p=T.speculative?(t.funded?0.05:0.01):(t.funded?0.35:0.12);if(h01((st.tb|0)^Math.imul(ti+1,0x9E3779B1)^Math.imul(st.year,0x85EBCA6B))<p){t.stage++;t.yrs=0;if(!st.ghost)ev.push(`${T.name} reaches ${STAGES[t.stage].toLowerCase()}.`)}}});
  let methCut=rfx(st,'meth','meth',y)+(st.tech.protein.stage>=3?0.001:0),unmask=0,extra=0,sink=0,remove=0,landCut=0,albedo=0,jobs=0,burned=0,spikes=0;
  const airOn=st.rules.air.lvl&&y-st.rules.air.since<12,store=st.tech.storage.stage>=3;
  const B={};
@@ -455,11 +473,12 @@ function doughnut(st){const T=st.T,p=st.ppm;
   inner:[['Energy access',1-st.soc.energy],['Food',1-st.soc.food],['Health',1-st.soc.health],['Income',1-st.soc.income]]}}
 // Projection of the current plan: same rules, research and projects, nothing new built, no events.
 // n runs with fixed seeds, so comparing two plans uses the same random draws (differences are the plan, not luck).
-function forecast(st,mutate,n,traj){n=n||8;const r={T:0,E35:0,E50:0,health:0,y15:0};let yc=0;const TT={},EE={};
- for(let i=0;i<n;i++){const c=JSON.parse(JSON.stringify(Object.assign({},st,{log:[],hist:st.hist.slice(-1)})));c.ghost=true;c.pending=null;c.over=false;c.rs=(st.rs+Math.imul(i+1,0x9E3779B1))|0;if(mutate)mutate(c);
+function forecast(st,mutate,n,traj){n=n||8;const r={T:0,E35:0,E50:0,health:0,y15:0,D:{outer:Array(9).fill(0),inner:Array(4).fill(0)}};let yc=0;const TT={},EE={};
+ for(let i=0;i<n;i++){const c=JSON.parse(JSON.stringify(Object.assign({},st,{log:[],hist:st.hist.slice(-1)})));c.ghost=true;c.pending=null;c.over=false;c.rs=(st.rs+Math.imul(i+1,0x9E3779B1))|0;c.tb=c.rs;if(mutate)mutate(c);
   let y15=c.cum>=CFG.cb0?c.year:null;
   while(!c.over){step(c);if(traj){TT[c.year]=(TT[c.year]||0)+c.T;EE[c.year]=(EE[c.year]||0)+c.E}if(c.year===2036)r.E35+=c.E;if(y15==null&&c.cum>=CFG.cb0)y15=c.year-1}
-  r.T+=c.T;r.E50+=c.E;r.health+=c.soc.health;if(y15!=null){r.y15+=y15;yc++}}
+  r.T+=c.T;r.E50+=c.E;r.health+=c.soc.health;if(y15!=null){r.y15+=y15;yc++}
+  const dd=doughnut(c);dd.outer.forEach(([,v],k)=>r.D.outer[k]+=v/n);dd.inner.forEach(([,v],k)=>r.D.inner[k]+=v/n)}
  r.T/=n;r.E35/=n;r.E50/=n;r.health/=n;r.y15=yc>n/2?Math.round(r.y15/yc):null;if(st.year>2035)r.E35=null;if(traj)r.traj=Object.keys(TT).map(y=>({year:+y,T:TT[y]/n,E:EE[y]/n}));return r}
 function ghostRun(seed){const g=newState(seed,true);g.dh=[{year:g.year,D:doughnut(g)}];while(!g.over){step(g);g.dh.push({year:g.year,D:doughnut(g)})}return g}
 return{CFG,REGIONS,RG,RULES,RU,TECHS,TC,STAGES,PROJ,PJ,newState,step,endYear,build,canBuild,costOf,slotsFree,setRule,toggleFund,researchCost,fossil,contrib,taxRev,resolve,doughnut,ghostRun,forecast}})();
@@ -703,7 +722,7 @@ function rules(){const st=G.st,vis=!$('v-rules').hidden;
  $('rules').innerHTML=RULES.map(R=>{const cur=st.rules[R.id].lvl,base=vis?ruleFx(R.id,0):null;
   return`<article class="panel card"><h3>${R.name}${R.id==='price'?' <button class="info" data-info="cprice" aria-label="What is a carbon tax?">?</button>':''}</h3><p>${R.text}</p><p class="aff"><b>Affects:</b> ${R.aff}</p>
   <div class="opts" role="group" aria-label="${R.name}">${R.levels.map((l,i)=>{const db=(R.id==='price'?S.taxRev(st,i)-S.taxRev(st,0):0)-CFG.contribPer*R.upkeep[i],rate=R.fx[i].rate?`$${R.fx[i].rate} a tonne`:'',cost=i?[R.upkeep[i]?`support −${R.upkeep[i]} a year`:'',`budget next year ${db<0?'−':'+'}$${Math.abs(Math.round(db))}bn`].filter(Boolean).map(t=>`<i class="nw">${t}</i>`).join(' · '):'no cost';
-   const fx=i&&vis?`<span class="fx">Compared with off: ${fxLine(ruleFx(R.id,i),base,R.id==='air')}</span>`:(i?'':'<span class="fx">no change from today</span>');
+   const fx=i&&vis?`<span class="fx">Compared with off: ${fxLine(ruleFx(R.id,i),base,R.id==='air')}</span><span class="fx">${wedgeDelta(ruleFx(R.id,i),base)}</span>`:(i?'':'<span class="fx">no change from today</span>');
    return`<button class="opt ${cur===i?'on':''}" aria-pressed="${cur===i}" data-rule="${R.id}:${i}" ${st.over?'disabled':''}><b>${l}</b><span class="rate">${rate}</span><span class="cost">${cost}</span>${fx}</button>`}).join('')}</div></article>`}).join('')}
 const yrs=(a,b)=>b>60?`${a} years at the earliest, likely much longer`:`about ${a}–${b} years`;
 function research(){const st=G.st;
@@ -713,7 +732,7 @@ function research(){const st=G.st;
   const passive=T.id==='storage'||T.id==='protein'||(T.id==='dac'&&st.proj.some(p=>p.id==='dacp'));
   let fx='';if(t.stage<3&&!$('v-build').hidden&&!passive){const rem=Math.max(0,T.minY[t.stage]-t.yrs),pf=T.speculative?0.05:0.35,pu=T.speculative?0.01:0.12;fx=`<p class="aff"><b>Funding it:</b> next stage in ${yrs(rem+1,rem+Math.ceil(2/pf))} instead of ${yrs(rem+1,rem+Math.ceil(2/pu))}. Its payoff comes through what it unlocks: ${UNL[T.id]}. Costs $30bn a year.</p>`}
   else if(t.stage<3&&!$('v-build').hidden){const a=fundFx(T.id),b=plan(),on=t.funded?b:a,off=t.funded?a:b,rem=Math.max(0,T.minY[t.stage]-t.yrs),pf=T.speculative?0.05:0.35,pu=T.speculative?0.01:0.12;
-   fx=`<p class="aff"><b>Funding it:</b> next stage in ${yrs(rem+1,rem+Math.ceil(2/pf))} instead of ${yrs(rem+1,rem+Math.ceil(2/pu))}. By 2050: <b class="${good(on.T-off.T)}">${sgn(on.T-off.T)} °C</b> · ${on.E35!=null?'2035':'2050'} emissions <b class="${good((on.E35??on.E50)-(off.E35??off.E50))}">${sgn((on.E35??on.E50)-(off.E35??off.E50),1)} Gt</b> · costs $30bn a year</p>`}
+   fx=`<p class="aff"><b>Funding it:</b> next stage in ${yrs(rem+1,rem+Math.ceil(2/pf))} instead of ${yrs(rem+1,rem+Math.ceil(2/pu))}. By 2050: <b class="${good(on.T-off.T)}">${sgn(on.T-off.T)} °C</b> · ${on.E35!=null?'2035':'2050'} emissions <b class="${good((on.E35??on.E50)-(off.E35??off.E50))}">${sgn((on.E35??on.E50)-(off.E35??off.E50),1)} Gt</b> · costs $30bn a year<br>${wedgeDelta(on,off)}</p>`}
   return`<article class="panel card"><header><span>${STAGES[t.stage]}</span><span>${T.speculative?'speculative':''}</span></header><h3>${T.name}</h3>
   <div class="pills">${STAGES.map((_,i)=>`<span class="${i<=t.stage?'f':''}"></span>`).join('')}</div><p>${T.note}</p><p class="${t.funded?'s':''}">${when}${t.funded&&t.stage<3?' (funded)':''}</p>${fx}
   <div class="acts">${t.stage<3?`<button class="${t.funded?'on':''}" data-fund="${T.id}" ${st.over?'disabled':''}>${t.funded?'Funded · $30bn/yr':'Fund · $30bn/yr'}</button>`:''}</div></article>`}).join('')}
@@ -728,7 +747,7 @@ function projects(){const st=G.st;
  $('projects').innerHTML=PROJ.map(P=>{const{cost,build}=S.costOf(st,P);
   const btns=P.regions.map(rid=>{const why=S.canBuild(st,P.id,rid);return`<button data-build="${P.id}:${rid}" ${why?'disabled':''} title="${why}">${RG[rid].name}</button>`}).join('');
   const why=P.regions.map(rid=>S.canBuild(st,P.id,rid)).find(w=>w&&w!=='Not available here'&&!w.startsWith('Needs $'))||'';
-  return`<article class="panel card"><header><span>${P.sector}</span><span>$${cost}bn · ${build} yr to build</span></header><h3>${P.name}</h3><div class="nums">${effectLine(P,st)}</div><p>${P.catch}</p><div class="acts">${btns}${why?`<span class="why">${why}</span>`:''}</div></article>`}).join('');
+  return`<article class="panel card"><header><span>${P.sector}</span><span>$${cost}bn · ${build} yr to build</span></header><h3>${P.name}</h3><div class="nums">${effectLine(P,st)}</div>${projWedges(P)}<p>${P.catch}</p><div class="acts">${btns}${why?`<span class="why">${why}</span>`:''}</div></article>`}).join('');
  const mine=st.proj.map(p=>{const P=PJ[p.id];let s=st.year<p.done?`Building, ready ${p.done}`:'Running';if(p.fires&&st.year<p.done)s=`Regrowing after fire`;
   let x='';if(p.meth!=null)x=`reservoir methane ${p.meth.toFixed(2)} Gt/yr`;if(P.sink)x=`stored ${p.stored.toFixed(2)} Gt${p.fires?`, ${p.fires} fire${p.fires>1?'s':''}`:''}`;
   return`<tr><td>${P.name}</td><td>${RG[p.r].name}</td><td>${s}</td><td>${x}</td></tr>`}).join('');
@@ -776,9 +795,11 @@ function drawDonut(Dv,dl,Gv){if(!G)return;const D=Dv||S.doughnut(G.st),GD=Gv||gh
   if(r>R2+1.6*KO+3&&GFX.hash(x,y+7)<0.01)put(k,DCOL.star)}
  ctx.putImageData(img,0,0);
  const badge=d=>dl&&Math.abs(d)>=0.05?`<em class="dd ${d>0?'o':'s'}">${d>0?'▲':'▼'}${Math.abs(d).toFixed(1)}</em>`:'';
- const lab=[];D.outer.forEach(([n,v],i)=>lab.push({a:i*40+20,r:R2+1.6*KO+7,html:`<b>${n}</b> ${v>0?'+'+Math.round(v*100)+'%':'safe'}${dl?badge(dl.outer[i]):''}`,cls:''}));
- D.inner.forEach(([n,v],i)=>lab.push({a:i*90+45,r:(RGI+R1)/2+1,html:n.split(' ')[0]+(dl?badge(dl.inner[i]):''),cls:'in'}));
- $('dlabels').innerHTML=lab.map(l=>`<span class="dl ${l.cls}" data-a="${l.a}" data-r="${l.r}">${l.html}</span>`).join('');posLabels()}
+ const lab=[];D.outer.forEach(([n,v],i)=>lab.push({k:'w:o'+i,n,a:i*40+20,r:R2+1.6*KO+7,html:`<b>${n}</b> ${v>0?'+'+Math.round(v*100)+'%':'safe'}${dl?badge(dl.outer[i]):''}`,cls:''}));
+ D.inner.forEach(([n,v],i)=>lab.push({k:'w:i'+i,n,a:i*90+45,r:(RGI+R1)/2+1,html:n.split(' ')[0]+(dl?badge(dl.inner[i]):''),cls:'in'}));
+ $('dlabels').innerHTML=lab.map(l=>`<button class="dl ${l.cls}" data-info="${l.k}" data-a="${l.a}" data-r="${l.r}" aria-label="${l.n}: what is it and what moves it?">${l.html}</button>`).join('');posLabels()}
+function wedgeAt(e){const rc=$('globe').getBoundingClientRect(),x=(e.clientX-rc.left)/rc.width*DN,y=(e.clientY-rc.top)/rc.height*DN,dx=x-DC,dy=y-DC,r=Math.hypot(dx,dy),a=(Math.atan2(dx,-dy)*180/Math.PI+360)%360;
+ if(r<RGI||r>R2+1.6*KO+4)return null;return r<R1?'w:i'+Math.floor(a/90):'w:o'+Math.floor(a/40)}
 function posLabels(){const c=$('centre'),cw=c.offsetWidth,ch=c.offsetHeight;document.querySelectorAll('#dlabels .dl').forEach(el=>{const a=+el.dataset.a*Math.PI/180,r=+el.dataset.r,sn=Math.sin(a),cs=Math.cos(a),x=padX+(DC+r*sn)*dScale,y=padY+(DC-r*cs)*dScale,w=el.offsetWidth,h=el.offsetHeight;
  let l,t;if(el.classList.contains('in')){l=x-w/2;t=y-h/2}else if(sn>0.3){l=x;t=y-h/2}else if(sn<-0.3){l=x-w;t=y-h/2}else{l=x-w/2;t=cs>0?y-h:y}
  el.style.left=Math.max(2,Math.min(cw-w-2,l))+'px';el.style.top=Math.max(0,Math.min(ch-h,t))+'px'})}
@@ -874,7 +895,14 @@ function instBody(id){const st=G.st,last=st.hist[st.hist.length-1];
   const bl=[];for(let i=0;i<Math.max(total,vre);i++)bl.push(`<i class="${i<vre?(i<total?'u':'o'):''}"></i>`);for(let i=0;i<coal;i++)bl.push('<i class="c"></i>');
   return`<div class="gr"><b>${R.name}</b><div class="blocks" role="img" aria-label="${vre} of ${total} grid slots used, ${coal*100} GW of coal left">${bl.join('')}</div><small>Wind and solar: ${vre} of ${total} slots${vre>total?' (some output wasted)':''} · coal left: ${coal*100} GW · firm clean plants: ${firm}</small></div>`}).join('')+`<p class="cap"><span><i class="sw" style="background:#4cc9f0"></i>Slot in use</span><span><i class="sw" style="border:1px solid #2c3a5c"></i>Free slot</span><span><i class="sw" style="background:#ff6b5b"></i>Over capacity</span><span><i class="sw" style="background:#59606e"></i>100 GW of coal</span></p>`;
  if(id==='tech')return`<ul class="techl">${TECHS.map(T=>{const t=st.tech[T.id];return`<li><span>${T.name}${t.funded?' <span class="s">· funded</span>':''}</span><span class="pills" role="img" aria-label="${STAGES[t.stage]}">${STAGES.map((_,i)=>`<span class="${i<=t.stage?'f':''}"></span>`).join('')}</span><small>${STAGES[t.stage]}</small></li>`}).join('')}</ul>`;
- if(id==='dough'){const D=S.doughnut(st),GD=ghostD(st.year),ov=v=>v>0?'+'+Math.round(v*100)+'% over':'safe';return`<div class="legend">${D.outer.map(([n,v],i)=>`<div><span>${n}</span><b class="${v>0?'o':'s'}">${ov(v)}${GD?` <span class="note">(no action ${ov(GD.outer[i][1])})</span>`:''}</b></div>`).join('')+D.inner.map(([n,v],i)=>`<div><span>${n} shortfall</span><b class="${v>0.05?'o':'s'}">${pct(v)}${GD?` <span class="note">(no action ${pct(GD.inner[i][1])})</span>`:''}</b></div>`).join('')}</div><p class="cap">Outer: planetary boundaries overshot or safe. Inner: share of people in the poorer regions falling short. Dotted outlines on the doughnut show where each wedge would be with no action; the dotted ring marks 100% over.</p>`}
+ if(id==='dough'){const D=S.doughnut(st),GD=ghostD(st.year),ov=v=>v>0?'+'+Math.round(v*100)+'%':'safe',
+  row=(k,n,v,g,f,bad)=>`<tr><th scope="row"><button class="wn" data-info="${k}">${n}</button></th><td class="${bad?'o':'s'}">${f(v)}</td><td>${GD?f(g):'–'}</td></tr>`;
+  return`<p class="cap" style="margin-top:0">Tap a name to see what it measures and what moves it. <button class="info" data-info="dough" aria-label="What is the doughnut?">?</button></p>
+  <table class="dtab"><thead><tr><th scope="col">Planetary boundary</th><th scope="col">Now</th><th scope="col">No action</th></tr></thead><tbody>
+  ${D.outer.map(([n,v],i)=>row('w:o'+i,n,v,GD&&GD.outer[i][1],ov,v>0)).join('')}</tbody>
+  <thead><tr><th scope="col">Shortfall</th><th scope="col">Now</th><th scope="col">No action</th></tr></thead><tbody>
+  ${D.inner.map(([n,v],i)=>row('w:i'+i,n,v,GD&&GD.inner[i][1],pct,v>0.05)).join('')}</tbody></table>
+  <p class="cap">Over: how far past its safe limit (the dotted ring is 100% over). Shortfall: share of people in the poorer regions going without. Dotted outlines on the doughnut show the no-action world.</p>`}
  return''}
 function instruments(){if(!G)return;
  ['L','R'].forEach(sd=>{$('edge'+sd).innerHTML=SIDES[sd].map(id=>{const on=EXP.has(id);return`<section class="inst${on?' open':''}" aria-label="${INST[id]}"><header><button class="ih" data-inst="${id}" aria-expanded="${on}" aria-controls="ib-${id}"><span class="chev" aria-hidden="true"></span><h3>${INST[id]}</h3><span class="iv">${instSum(id)}</span></button>${on&&(id==='temp'||id==='emis')?`<button class="vb" data-view aria-label="Show ${view==='long'?'2027 to 2050':'1950 to 2050'}">${view==='long'?'2027–2050':'1950–2050'}</button>`:''}</header><div class="ib${id===justOpened?' fadein':''}" id="ib-${id}"${on?'':' hidden'}>${on?instBody(id):''}</div></section>`}).join('')});
@@ -896,11 +924,65 @@ function gfxInit(){globe=new GFX.Globe(128,58,{rim:true});mini=new GFX.Globe(14,
  const gc=$('globe');
  gc.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};gc.setPointerCapture(e.pointerId);gc.classList.add('dragging')});
  gc.addEventListener('pointermove',e=>{if(!drag)return;const k=90/(globe.R*dScale);turn(-(e.clientX-drag.x)*k,(e.clientY-drag.y)*k);drag.x=e.clientX;drag.y=e.clientY});
+ let down=null;gc.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY}});
+ gc.addEventListener('pointerup',e=>{if(!down)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(moved>5)return;const k=wedgeAt(e);if(k)showInfo(null,{k,x:e.clientX,y:e.clientY});else $('pop').hidden=true});
+ gc.addEventListener('pointermove',e=>{if(drag)return;gc.style.cursor=wedgeAt(e)?'pointer':''});
  const end=()=>{drag=null;gc.classList.remove('dragging')};gc.addEventListener('pointerup',end);gc.addEventListener('pointercancel',end);
  gc.addEventListener('keydown',e=>{const m={ArrowLeft:[-15,0],ArrowRight:[15,0],ArrowUp:[0,15],ArrowDown:[0,-15]}[e.key];if(m){e.preventDefault();turn(...m)}})}
 
+// ---------- The doughnut: what each wedge is and what moves it
+// Paths from your choices to the wedges. 'warm' = anything that slows warming (CO₂ or methane).
+const PATHS={co2:{rules:['price','coal','eff'],proj:['solar','wind','grid','retire','nuclear','geo','hydro','heat','steelp','protect','refor','boreal','dacp'],tech:['storage','steel','smr','egs','dac','protein']},
+ warm:{rules:['price','coal','eff','meth'],proj:['solar','wind','grid','retire','nuclear','geo','hydro','heat','steelp','protect','refor','boreal','dacp','methcap'],tech:['storage','steel','smr','egs','dac','protein']},
+ air:{rules:['air'],proj:['retire'],tech:[]},land:{rules:[],proj:['protect','refor','boreal'],tech:['protein']},np:{rules:[],proj:[],tech:['protein']},
+ access:{rules:[],proj:['mini'],tech:[]},adapt:{rules:[],proj:['walls'],tech:[]}};
+const WARMW='Biosphere, Freshwater, Food, Health and Income';
+const SHORTP={solar:'solar',wind:'wind',grid:'grid upgrades',retire:'coal buyouts',nuclear:'nuclear',geo:'geothermal',hydro:'hydro',heat:'heat pumps',steelp:'green steel',protect:'forest protection',refor:'tropical reforestation',boreal:'boreal forests',dacp:'air capture',methcap:'methane capture',mini:'mini-grids',walls:'sea walls'};
+const SHORTT={storage:'storage',steel:'green steel',smr:'small reactors',egs:'geothermal',dac:'air capture',protein:'alternative proteins'};
+function noAct(){if(!G.na)G.na=S.forecast(S.newState(G.seed),null,8);return G.na}
+const WEDGE={
+ 'Climate':{full:'Climate change',paths:['co2'],m:st=>`CO₂ in the air: ${Math.round(st.ppm)} ppm. The safe limit is 350 ppm, so 100% over means 700 ppm.`,why:'The CO₂ level sets how much heat the planet keeps.'},
+ 'Acidification':{full:'Ocean acidification',paths:['co2'],m:st=>`The ocean takes up about a quarter of the CO₂ we emit and turns more acidic. The game tracks it from CO₂ in the air (${Math.round(st.ppm)} ppm).`,why:'Acidic water dissolves shells and coral reefs.',note:'Only cutting CO₂ helps: methane cuts slow warming but don\'t touch this one.'},
+ 'Aerosols':{full:'Air pollution (aerosols)',paths:['air'],m:()=>'Haze and soot from burning coal, diesel and crop waste. Within the global limit, but deadly where people breathe it.',why:'Dirty air also drives the Health shortfall.',note:'Haze also reflects sunlight, so clean-air standards and coal closures warm the planet a little. Cleaner air is still worth it for Health.'},
+ 'Land':{full:'Land-system change',paths:['land'],m:st=>`Forest cleared for farms and timber. Clearing now releases ${st.land.toFixed(1)} Gt of CO₂ a year.`,why:'Forests store carbon, make rain and shelter most land species.',note:'Tropical reforestation competes with farmland, so it can raise the Food shortfall a little.'},
+ 'Biosphere':{full:'Biosphere integrity',paths:['warm','land'],m:()=>'The health of species and ecosystems, driven here by warming and forest clearing.',why:'Species are dying out many times faster than the natural rate.'},
+ 'Freshwater':{full:'Freshwater change',paths:['warm'],m:()=>'Rivers, rainfall and soil moisture shifting away from what farms and forests rely on. Driven here by warming.',why:'Droughts and floods follow.'},
+ 'N and P':{full:'Nitrogen and phosphorus',paths:['np'],m:()=>'Fertiliser running off farms into rivers and seas. It grows every year as farming grows.',why:'It feeds algae that starve water of oxygen.',note:'Only alternative proteins move it so far: once mature they cut the farmland and fertiliser food needs.'},
+ 'Novel entities':{full:'Novel entities',paths:[],m:()=>'Plastics, pesticides and other synthetic chemicals, released faster than anyone can test them.',why:'',note:'Not modelled yet: nothing in this prototype moves it, and it creeps up every year.'},
+ 'Ozone':{full:'Ozone depletion',paths:[],m:()=>'The ozone layer that blocks the sun\'s UV light.',why:'',note:'Safe and recovering thanks to the Montreal Protocol (1987). Nothing for you to do.'},
+ 'Energy access':{full:'Energy access',inner:1,paths:['access'],m:()=>'People in the poorer regions without reliable electricity.',why:'',note:'It also improves slowly by itself as economies grow.'},
+ 'Food':{full:'Food',inner:1,paths:['warm','adapt'],m:()=>'People who don\'t get enough to eat. Heat, drought and floods cut harvests.',why:'',note:'Tropical reforestation competes for farmland and can raise it a little.'},
+ 'Health':{full:'Health',inner:1,paths:['warm','air'],m:()=>'People whose health suffers from heat and dirty air.',why:''},
+ 'Income':{full:'Income',inner:1,paths:['warm','adapt'],m:()=>'People living below the poverty line. Economies grow, but climate damage pulls them back.',why:''}};
+const wv=(ring,v)=>ring==='o'?Math.max(0,v):v; // visible wedge size
+const wfmt=(ring,v)=>ring==='o'?(v>0?'+'+Math.round(v*100)+'% over':'safe'):pct(v)+' short';
+function leverList(st,paths){const R=new Set(),P=new Set(),T=new Set();paths.forEach(k=>{PATHS[k].rules.forEach(x=>R.add(x));PATHS[k].proj.forEach(x=>P.add(x));PATHS[k].tech.forEach(x=>T.add(x))});
+ const out=[];
+ if(R.size)out.push(`<b>Rules:</b> ${[...R].map(id=>{const r=RU[id],l=st.rules[id].lvl;return`${r.name}${l?` <span class="s">(${r.levels[l].toLowerCase()==='on'?'on':r.levels[l].toLowerCase()})</span>`:''}`}).join(', ')}`);
+ if(P.size){const n=st.proj.filter(p=>P.has(p.id)).length;out.push(`<b>Projects:</b> ${[...P].map(id=>SHORTP[id]).join(', ')}${n?` <span class="s">(you have ${n})</span>`:''}`)}
+ if(T.size)out.push(`<b>Research:</b> ${[...T].map(id=>`${SHORTT[id]}${st.tech[id].funded?' <span class="s">(funded)</span>':''}`).join(', ')}`);
+ return out}
+function wedgeCard(k){const st=G.st,ring=k[2],i=+k.slice(3),D=S.doughnut(st),row=(ring==='o'?D.outer:D.inner)[i],name=row[0],v=row[1],W=WEDGE[name];
+ const pl=plan().D,na=noAct().D,pv=(ring==='o'?pl.outer:pl.inner)[i],gv=(ring==='o'?na.outer:na.inner)[i];
+ const lv=W.paths.length?leverList(st,W.paths):[];
+ const status=ring==='o'?(v>0?`<b class="o">${Math.round(v*100)}% over</b> its safe limit`:'<b class="s">Within</b> its safe limit'):`<b class="${v>0.05?'o':'s'}">${pct(v)}</b> of people in the poorer regions fall short`;
+ return`<h3>${W.full}</h3><p class="wk">${ring==='o'?'Outer ring · planetary boundary':'Inner ring · social foundation'}</p><p>${status}. ${W.m(st)}${W.why?' '+W.why:''}</p>
+ <p class="wby"><span>By 2050</span><span>your plan <b>${wfmt(ring,pv)}</b></span><span>no action <b>${wfmt(ring,gv)}</b></span></p>
+ ${lv.length?`<p class="wh">What moves it${W.paths.includes('warm')?` <small>(anything that slows warming, CO₂ or methane)</small>`:W.paths.includes('co2')?' <small>(anything that cuts CO₂)</small>':''}</p><ul class="wl">${lv.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
+ ${W.note?`<p><small>${W.note}</small></p>`:''}`}
+// Which wedges a project reaches, from what it does
+function projWedges(P){const w=[];if(P.cut||P.sink||P.landCut||P.remove)w.push('Climate','Acidification');if(P.landCut||P.id==='refor'||P.id==='boreal')w.push('Land');
+ if(P.coalRetire)w.push('Health');if(P.energy)w.push('Energy access');if(P.adapt)w.push('Food','Income');
+ const warm=P.cut||P.sink||P.landCut||P.remove||P.methCut;
+ return`<p class="wdg"><b>Doughnut:</b> ${w.map(n=>`<span class="s">${n} ▼</span>`).join(' · ')}${warm?`${w.length?' · ':''}<button class="wchip" data-info="dough">${w.length?'and ':''}the warming wedges ▼</button>`:''}${P.id==='refor'?' · <span class="o">Food ▲</span>':''}${P.slots?'Lets more wind and solar connect':''}</p>`}
+// The wedges a choice changes most by 2050, compared with the alternative
+function wedgeDelta(a,b){const out=[];a.D.outer.forEach((v,k)=>out.push({n:S.doughnut(G.st).outer[k][0],d:(wv('o',v)-wv('o',b.D.outer[k]))*100}));a.D.inner.forEach((v,k)=>out.push({n:S.doughnut(G.st).inner[k][0],d:(v-b.D.inner[k])*100}));
+ const top=out.filter(x=>Math.abs(x.d)>=0.5).sort((x,y)=>Math.abs(y.d)-Math.abs(x.d)).slice(0,3);
+ return top.length?`Doughnut in 2050: ${top.map(x=>`${x.n} <b class="${x.d>0?'o':'s'}">${x.d>0?'▲':'▼'}${Math.abs(x.d).toFixed(1)}</b>`).join(' · ')}`:'Doughnut in 2050: no wedge moves by half a point or more'}
+
 // ---------- Explanations and plan feedback
 const INFO={
+ dough:['The doughnut','Your scorecard. The outer ring is nine planetary boundaries, the safe limits for Earth\'s climate, oceans, land, water and chemistry: a wedge growing outward means the world is overshooting that limit. The inner ring is four basics everyone needs: energy, food, health and income. A wedge growing inward means people in the poorer regions are going without. The green ring between them is the safe and just space. Aim to pull every wedge back into it.',`Your choices reach the wedges along a few paths. Cutting CO₂ shrinks Climate and Acidification. Anything that slows warming, CO₂ or methane, also shrinks the warming wedges: ${WARMW}. Clean air helps Health, forests help Land, mini-grids help Energy access, and sea walls soften damage to Food and Income. Tap any wedge to see what moves it. After Kate Raworth's doughnut and the Stockholm Resilience Centre's planetary boundaries.`],
  cbudget:['Carbon budget','How much more CO₂ the world can release and still have an even chance of keeping warming under a given level. Every tonne emitted spends it, and only removing CO₂ from the air can give some back.','On 1 January 2027 about 87 billion tonnes are left for 1.5 °C: about two years at today\'s 42 billion tonnes a year. For 1.7 °C it\'s about 457, and for 2 °C about 1,007. Source: Indicators of Global Climate Change 2025.'],
  cprice:['Carbon tax','A tax on every tonne of CO₂ that companies and power plants release: $50 a tonne at Moderate, $100 at High. Coal, oil and gas become more expensive, so cleaner options win on price without you having to build them.','Governments return most of what it raises to households and businesses; 8% goes into your budget. Because it\'s charged per tonne, the revenue shrinks as emissions fall: a carbon tax that works earns less every year. It takes about two years to reach full effect as businesses adjust. Many countries already price carbon, through a tax or emissions trading.'],
  support:['Public support','How strongly people back your climate programme, from 0 to 100. Every rule in force uses some each year, and governments pay into your budget according to it: $150bn a year plus $3bn for every point.','It recovers by itself slowly, and rises with finished projects, cleaner air and climate disasters. It falls with wildfires, power-price spikes and protests. If it runs out, your most expensive rule is switched off.'],
@@ -965,10 +1047,10 @@ function startReview(before,events){const st=G.st,after=snap(st),gNow=at(G.gh.hi
  const dur=reduceMotion?0:1600,tick=t=>{if(!REV)return;const p=dur?Math.min(1,(t-REV.t0)/dur):1,e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;const g0=ghostD(before.year),g1=ghostD(st.year);drawDonut(lerpD(before.D,after.D,e),dl,g0&&g1?lerpD(g0,g1,e):null);drawCentre(t);if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}
 function endReview(){REV=null;$('review').hidden=true;drawDonut();bigCharts();drawCentre(performance.now())}
 
-function showInfo(btn){const k=btn.dataset.info,p=$('pop'),I=INFO[k];if(!I)return;if(!p.hidden&&p.dataset.k===k){p.hidden=true;return}
- p.dataset.k=k;p.innerHTML=`<h3>${I[0]}</h3><p>${I[1]}</p><p><small>${I[2]}</small></p>`;p.hidden=false;
- const r=btn.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight;let x=Math.min(innerWidth-w-8,Math.max(8,r.left-20)),y=r.bottom+8;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-8);p.style.left=x+'px';p.style.top=y+'px'}
-document.addEventListener('click',e=>{const p=$('pop');if(!p.hidden&&!e.target.closest('#pop')&&!e.target.closest('[data-info]'))p.hidden=true});
+function showInfo(btn,at){const k=btn?btn.dataset.info:at.k,p=$('pop'),I=INFO[k],isW=k.startsWith('w:');if(!I&&!isW)return;if(!p.hidden&&p.dataset.k===k&&!at){p.hidden=true;return}
+ p.dataset.k=k;p.classList.toggle('wide',isW);p.innerHTML=isW?wedgeCard(k):`<h3>${I[0]}</h3><p>${I[1]}</p><p><small>${I[2]}</small></p>`;p.hidden=false;
+ const r=btn?btn.getBoundingClientRect():{left:at.x,right:at.x,top:at.y,bottom:at.y},w=p.offsetWidth,h=p.offsetHeight;let x=Math.min(innerWidth-w-8,Math.max(8,r.left-20)),y=r.bottom+8;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-8);p.style.left=x+'px';p.style.top=y+'px'}
+document.addEventListener('click',e=>{const p=$('pop');if(!p.hidden&&!e.target.closest('#pop')&&!e.target.closest('[data-info]')&&e.target.id!=='globe')p.hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('pop').hidden=true});
 const sigOf=st=>JSON.stringify([st.year,st.rules,TECHS.map(T=>[st.tech[T.id].stage,st.tech[T.id].funded,st.tech[T.id].yrs]),st.proj.length,st.T]);
 let FC={sig:null,plan:null,rules:{},fund:{}};

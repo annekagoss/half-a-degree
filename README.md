@@ -32,7 +32,7 @@ The yearly turn has three steps:
 node tests/headless-sim.js prototype/index.html
 ```
 
-Expected: with no action, warming ends near 2.06 °C in 2050; with a strong build-out, about 1.72–1.75 °C.
+Expected: with no action, warming ends near 2.06 °C in 2050; with a strong build-out, about 1.72–1.74 °C.
 
 ## Data and credits
 
