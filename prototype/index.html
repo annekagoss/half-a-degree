@@ -110,8 +110,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .aff{font-size:13px;color:var(--ink);margin:0}
 .opts{display:grid;gap:6px;margin-top:auto;padding-top:8px}
 .opt{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;text-align:left;padding:8px 10px}
-.opt b{font-size:14px}.opt .cost{font-size:12px;color:var(--muted);text-align:right}.opt .fx{grid-column:1/-1;font-size:12px;color:var(--muted)}
-.opt.on .cost,.opt.on .fx,.opt.on .fx b{color:#04121a}
+.opt b{font-size:14px}.opt .rate{font-size:12px;color:var(--muted);text-align:right;align-self:center}.opt .cost{grid-column:1/-1;font-size:12px;color:var(--muted)}.opt .fx{grid-column:1/-1;font-size:12px;color:var(--muted)}
+.nw{white-space:nowrap;font-style:normal}
+.opt.on .rate,.opt.on .cost,.opt.on .fx,.opt.on .fx b{color:#04121a}
 .gr15{margin:6px 0 10px}.gr15 .bar{margin:4px 0}
 .impact{margin-top:16px}.imphead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:8px}.imphead h2{margin:0}
 .fig.big{min-height:270px}
@@ -150,6 +151,11 @@ svg text{fill:var(--muted);font:12px Inter,sans-serif;paint-order:stroke;stroke:
 .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
 .acts button{font-size:13px}
 .why{font-size:12px;color:var(--muted);width:100%}
+.srch{font-size:13px;margin:12px 0 6px;color:var(--muted);font-weight:600}
+.srcs{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.srcs li{display:grid;grid-template-columns:1fr auto;gap:0 10px;font-size:14px}
+.srcs li b{font-variant-numeric:tabular-nums;text-align:right}
+.srcs li small{grid-column:1/-1;color:var(--muted);font-size:12px;line-height:1.4}
 .kv{display:grid;grid-template-columns:auto auto;gap:2px 10px;font-size:13px}
 .kv span:nth-child(even){text-align:right;font-variant-numeric:tabular-nums}
 .meter{height:8px;background:#1a2540;border-radius:4px;overflow:hidden;margin:4px 0 8px}
@@ -197,12 +203,12 @@ textarea{width:100%;min-height:180px;background:#0a1020;color:var(--ink);border:
   <details class="panel howto" open>
     <summary><b>How to play</b> · goal: by 2050, beat the dashed no-action line and shrink the red on the doughnut</summary>
     <ol>
-      <li><b>1 · Budget and rules:</b> switch rules on or off. Each uses up some public support every year it's in force. A carbon price also adds revenue to next year's budget. Every option shows where it would take your world by 2050 before you pick it.</li>
+      <li><b>1 · Budget and rules:</b> switch rules on or off. Each uses up some public support every year it's in force. Governments pay into your budget according to public support, so rules cost money as well as support; a carbon tax adds revenue that shrinks as emissions fall. Every option shows where it would take your world by 2050 before you pick it.</li>
       <li><b>2 · Research and build:</b> fund technologies ($30bn a year each) to speed them through their stages, and spend your budget on projects in the regions. Read each card's catch: upfront emissions, grid slots, fire risk, reservoir methane.</li>
       <li><b>3 · End the year</b> with the button at the top. Projects finish building, the Earth responds on the dashboard, and events may ask you to choose.</li>
       <li><b>Read the dashboard:</b> the Earth spins inside the doughnut. Coral wedges outside the green ring are planetary boundaries you're overshooting; coral wedges inside it are people falling short. The instrument panels on either side start folded: tap a panel's title to open it, and tap again to fold it away.</li>
     </ol>
-    <p class="note">A good first turn: methane rules on and a moderate carbon price, then build solar in the Petro Bloc, protect standing forest in the Rising Giant, and methane capture in the Petro Bloc.</p>
+    <p class="note">A good first turn: methane rules on and a moderate carbon tax, then build solar in the Petro Bloc, protect standing forest in the Rising Giant, and methane capture in the Petro Bloc.</p>
   </details>
 </section>
 
@@ -290,7 +296,7 @@ textarea{width:100%;min-height:180px;background:#0a1020;color:var(--ink);border:
 
 <script>
 window.SIM=(()=>{
-const CFG={start:2027,end:2050,T0:1.42,ppm0:430,cb0:87,cb17:457,cb20:1007,tcre:0.00045,nonco2:0.0075,airborne:0.45,gtPerPpm:7.8,base:300,bankCap:600,mandate0:50,fundCost:30};
+const CFG={start:2027,end:2050,T0:1.42,ppm0:430,cb0:87,cb17:457,cb20:1007,tcre:0.00045,nonco2:0.0075,airborne:0.45,gtPerPpm:7.8,contrib0:150,contribPer:3,taxShare:0.08,bankCap:600,mandate0:50,fundCost:30};
 const REGIONS=[
  {id:'north',name:'Rich North',blurb:'Wealthy and cold, with an ageing coal and gas fleet. Boreal forest and good geothermal.',biome:'Boreal forest and tundra',e0:11,g:0.015,ei:-0.015,ci:-0.010,coal:3,slots:2,so2:0.2},
  {id:'petro',name:'Petro Bloc',blurb:'Oil and gas exporters. Superb sun, leaky gas fields, deep rock for storing CO₂.',biome:'Drylands',e0:4.5,g:0.015,ei:-0.010,ci:-0.003,coal:0,slots:2,so2:0.1,solarBoost:1.3},
@@ -298,7 +304,7 @@ const REGIONS=[
 const RG=Object.fromEntries(REGIONS.map(r=>[r.id,r]));
 const REST={fossil:6.7,g:0.005,land:5.1};
 const RULES=[
- {id:'price',name:'Carbon price',levels:['Off','Moderate','High'],upkeep:[0,2,5],text:'A charge on every tonne of CO₂ that companies and power plants release. Coal, oil and gas cost more, so clean options win on price without you building them, and the money raised goes into your budget.',aff:'CO₂ per unit of energy falls faster in every region; economies grow very slightly slower.',fx:[{},{ci:-0.012,g:-0.0005,rev:150},{ci:-0.025,g:-0.001,rev:300}]},
+ {id:'price',name:'Carbon tax',levels:['Off','Moderate','High'],upkeep:[0,2,5],text:'A tax on every tonne of CO₂ that companies and power plants release. Coal, oil and gas cost more, so clean options win on price without you building them. Part of what it raises goes into your budget.',aff:'CO₂ per unit of energy falls faster in every region; economies grow very slightly slower.',fx:[{},{ci:-0.012,g:-0.0005,rate:50},{ci:-0.025,g:-0.001,rate:100}]},
  {id:'coal',name:'Coal phase-out law (2040)',levels:['Off','On'],upkeep:[0,3],text:'Sets a date to close all coal power. Expect protests in coal towns.',aff:'Coal power in the Rich North and Rising Giant shuts down faster.',fx:[{},{ciCoal:-0.015}]},
  {id:'eff',name:'Efficiency standards',levels:['Off','On'],upkeep:[0,2],text:'Rules that make cars, appliances and buildings use less energy.',aff:'Energy used per dollar of economic activity falls faster everywhere.',fx:[{},{ei:-0.006}]},
  {id:'meth',name:'Methane rules',levels:['Off','On'],upkeep:[0,1],text:'Require oil, gas and landfill operators to find and fix methane leaks.',aff:'Methane traps a lot of heat but fades within about a decade, so cuts slow warming quickly.',fx:[{},{meth:0.002}]},
@@ -338,7 +344,7 @@ function newState(seed,ghost){
  const reg={};REGIONS.forEach(r=>reg[r.id]={gdp:1,eiI:1,ciI:1,base:r.e0,E:r.e0});
  const rules={};RULES.forEach(r=>rules[r.id]={lvl:0,since:CFG.start});
  const tech={};TECHS.forEach(t=>tech[t.id]={stage:t.stage,yrs:0,funded:false});
- const st={year:CFG.start,ghost:!!ghost,rs:seed|0,T:CFG.T0,ppm:CFG.ppm0,cum:0,E:0,money:CFG.base,mandate:CFG.mandate0,mnote:[],finance:0,pen:0,solarMult:1,solarBan:false,reg,rules,tech,proj:[],rest:REST.fossil,land:REST.land,soc:{energy:0.80,food:0.87,health:0.84,income:0.74},landOS:0.33,np:1.4,hist:[],log:[],pending:null,over:false};
+ const st={year:CFG.start,ghost:!!ghost,rs:seed|0,T:CFG.T0,ppm:CFG.ppm0,cum:0,E:0,money:contrib(CFG.mandate0),inc:{contrib:contrib(CFG.mandate0),tax:0,finance:0,pen:0,carry:0},mandate:CFG.mandate0,mnote:[],finance:0,pen:0,solarMult:1,solarBan:false,reg,rules,tech,proj:[],rest:REST.fossil,land:REST.land,soc:{energy:0.80,food:0.87,health:0.84,income:0.74},landOS:0.33,np:1.4,hist:[],log:[],pending:null,over:false};
  st.E=REGIONS.reduce((s,r)=>s+r.e0,0)+st.rest+st.land;
  st.hist.push({year:st.year,T:st.T,E:st.E,ppm:st.ppm,north:REGIONS[0].e0,petro:REGIONS[1].e0,rising:REGIONS[2].e0,rest:st.rest,land:st.land,rem:0});
  return st}
@@ -366,6 +372,9 @@ function build(st,pid,rid){if(canBuild(st,pid,rid))return false;const P=PJ[pid],
  st.log.push({y:st.year,t:`Started ${P.name} in ${RG[rid].name} ($${cost}bn, ready ${st.year+build}).`});return true}
 function setRule(st,id,lvl){if(st.over||st.rules[id].lvl===lvl)return;st.rules[id]={lvl,since:st.year};st.log.push({y:st.year,t:`${RU[id].name}: ${RU[id].levels[lvl].toLowerCase()}.`})}
 function toggleFund(st,id){const t=st.tech[id];if(st.over||t.stage>=3)return;t.funded=!t.funded;st.log.push({y:st.year,t:`${t.funded?'Funding':'Stopped funding'} ${TC[id].name}.`})}
+function fossil(st){return REGIONS.reduce((a,R)=>a+st.reg[R.id].E,0)+st.rest}
+function contrib(m){return CFG.contrib0+CFG.contribPer*clamp(m,0,100)}
+function taxRev(st,lvl=st.rules.price.lvl){return Math.round((RU.price.fx[lvl].rate||0)*fossil(st)*CFG.taxShare)}
 function researchCost(st){return TECHS.filter(T=>st.tech[T.id].funded).length*CFG.fundCost}
 function resolve(st,key){const p=st.pending;if(!p)return;let t='';
  if(key==='retrain'){if(st.money>=40){st.money-=40;st.mandate+=4;t='Funded retraining and pensions for coal workers ($40bn).'}else{st.mandate-=6;t='Could not afford retraining; protests continue.'}}
@@ -428,7 +437,7 @@ function step(st){
   st.mnote=note;
   if((y+1)%5===0){const past=st.hist.length>=5?st.hist[st.hist.length-5].E:st.hist[0].E,fell=past-E;st.finance=Math.round(clamp(30+fell*30,0,150));
    ev.push(`Global summit: emissions ${fell>0?'fell':'rose'} ${Math.abs(fell).toFixed(1)} Gt over five years. Climate finance set at $${st.finance}bn a year.`)}
-  st.money=Math.min(CFG.bankCap,st.money)+CFG.base+(RU.price.fx[st.rules.price.lvl].rev||0)+st.finance-st.pen;st.pen=0;
+  st.inc={contrib:contrib(st.mandate),tax:taxRev(st),finance:st.finance,pen:st.pen,carry:Math.min(CFG.bankCap,st.money)};st.money=st.inc.carry+st.inc.contrib+st.inc.tax+st.inc.finance-st.inc.pen;st.pen=0;
   const r=rand(st),coalNow=st.rules.coal.lvl||st.proj.some(p=>p.id==='retire'&&p.done>=y-1);
   if(r<0.14){if(st.T>1.45){st.mandate+=5;ev.push('Record heatwave across three continents. Public appetite for action jumps.')}}
   else if(r<0.26){if(coalNow)st.pending={text:'Coal towns protest the closures. Thousands of jobs are at stake.',opts:[['Fund retraining and pensions ($40bn)','retrain'],['Slow the phase-out: law off for now','slow'],['Hold firm (support −6)','firm']]}}
@@ -453,7 +462,7 @@ function forecast(st,mutate,n,traj){n=n||8;const r={T:0,E35:0,E50:0,health:0,y15
   r.T+=c.T;r.E50+=c.E;r.health+=c.soc.health;if(y15!=null){r.y15+=y15;yc++}}
  r.T/=n;r.E35/=n;r.E50/=n;r.health/=n;r.y15=yc>n/2?Math.round(r.y15/yc):null;if(st.year>2035)r.E35=null;if(traj)r.traj=Object.keys(TT).map(y=>({year:+y,T:TT[y]/n,E:EE[y]/n}));return r}
 function ghostRun(seed){const g=newState(seed,true);g.dh=[{year:g.year,D:doughnut(g)}];while(!g.over){step(g);g.dh.push({year:g.year,D:doughnut(g)})}return g}
-return{CFG,REGIONS,RG,RULES,RU,TECHS,TC,STAGES,PROJ,PJ,newState,step,endYear,build,canBuild,costOf,slotsFree,setRule,toggleFund,researchCost,resolve,doughnut,ghostRun,forecast}})();
+return{CFG,REGIONS,RG,RULES,RU,TECHS,TC,STAGES,PROJ,PJ,newState,step,endYear,build,canBuild,costOf,slotsFree,setRule,toggleFund,researchCost,fossil,contrib,taxRev,resolve,doughnut,ghostRun,forecast}})();
 </script>
 <footer class="band note">Homage: <i>SimEarth: The Living Planet</i> (Maxis, 1990), designed by Will Wright and Fred Haslam with advice from James Lovelock. The lettering, Earth and music here are original; the music is generated live in your browser and darkens as the planet warms.</footer>
 <script>
@@ -671,20 +680,31 @@ function stats(){const st=G.st,b=CFG.cb0-st.cum;
  <div class="stat"><small>Budget</small><span class="big">$${Math.round(st.money)}bn</span></div>
  <div class="stat"><small>Public support<button class="info" data-info="support" aria-label="What is public support?">?</button></small><span class="big">${Math.round(st.mandate)}</span></div>
  <button class="primary" id="endyear" ${st.over||st.pending?'disabled':''}>3 · End ${Math.min(st.year,CFG.end)}</button>`}
-function budget(){const st=G.st,rev=RU.price.fx[st.rules.price.lvl].rev||0,rc=S.researchCost(st);
+function budget(){const st=G.st,n=nextInc(st),lvl=st.rules.price.lvl,rate=RU.price.fx[lvl].rate||0,nxt=moneyNext(st),inc=st.inc,
+  sum=Math.round(n.contrib+n.tax+n.finance-n.pen),nextSummit=st.year+(5-((st.year+1)%5))%5;
+ const row=(name,v,note,neg)=>`<li><span>${name}</span><b class="${neg?'o':''}">${neg?'−':''}$${Math.round(Math.abs(v))}bn</b><small>${note}</small></li>`;
  $('budget').innerHTML=`<p class="big" style="font-size:30px">$${Math.round(st.money)}bn <small class="note">to spend this year</small></p>
- <div class="kv"><span>Research funding at year end</span><span>−$${rc}bn</span><span>Next year: base budget</span><span>$${CFG.base}bn</span><span>Next year: carbon-price revenue</span><span>$${rev}bn</span><span>Next year: climate finance (set at summits)</span><span>$${st.finance}bn</span>${st.pen?`<span>Next year: recession</span><span>−$${st.pen}bn</span>`:''}<span>Unspent money carries over, up to</span><span>$${CFG.bankCap}bn</span></div>`;
+ <p class="note">This year: $${Math.round(inc.contrib)}bn from governments${inc.tax?`, $${inc.tax}bn from the carbon tax`:''}${inc.finance?`, $${inc.finance}bn climate finance`:''}${inc.carry?`, $${Math.round(inc.carry)}bn carried over`:''}${inc.pen?`, −$${inc.pen}bn recession`:''}.</p>
+ <h3 class="srch">Where next year's money comes from</h3>
+ <ul class="srcs">
+ ${row('Government contributions',n.contrib,`Governments pay in more when the public backs your programme: $${CFG.contrib0}bn a year plus $${CFG.contribPer}bn for every point of public support. Support next year: about ${Math.round(n.sp)}.`)}
+ ${row('Carbon tax',n.tax,lvl?`${Math.round(CFG.taxShare*100)}% of what a $${rate}-a-tonne tax raises on ${S.fossil(st).toFixed(1)} Gt of fossil CO₂. It shrinks as emissions fall.`:'The carbon tax is off. Turn it on below to add revenue.')}
+ ${row('Climate finance',n.finance,`Set at each five-year global summit by how much world emissions fell. Next summit at the end of ${nextSummit}.`)}
+ ${n.pen?row('Recession',n.pen,'A one-year drop after a global recession.',true):''}
+ ${n.rc?row('Research funding',n.rc,`$${CFG.fundCost}bn a year for each technology you fund, paid at the end of this year.`,true):''}
+ </ul>
+ <p class="note">New money next year: <b>$${sum}bn</b>. Anything you don't spend this year carries over (up to $${CFG.bankCap}bn), so if you spend nothing you'll have about <b>$${Math.round(nxt)}bn</b>.</p>`;
  const up=RULES.reduce((s,R)=>s+R.upkeep[st.rules[R.id].lvl],0);
  $('mandate').innerHTML=`<p class="big" style="font-size:30px">${Math.round(st.mandate)} <small class="note">of 100</small></p><div class="meter"><i style="width:${clamp(st.mandate,0,100)}%"></i></div>
- <p class="note">Your rules use ${up} a year. Support recovers 2 a year by itself, and rises with finished projects, cleaner air and climate disasters. It falls with wildfires, power-price spikes and protests. If it runs out, your most expensive rule is switched off.</p>
+ <p class="note">Your rules use ${up} a year. Each point of support brings $${CFG.contribPer}bn a year from governments, so support you spend on rules also shrinks next year's budget. Support recovers 2 a year by itself, and rises with finished projects, cleaner air and climate disasters. It falls with wildfires, power-price spikes and protests. If it runs out, your most expensive rule is switched off.</p>
  ${st.mnote.length?`<p class="note">Last year: ${st.mnote.join(', ')}.</p>`:''}`}
 function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
 function rules(){const st=G.st,vis=!$('v-rules').hidden;
  $('rules').innerHTML=RULES.map(R=>{const cur=st.rules[R.id].lvl,base=vis?ruleFx(R.id,0):null;
-  return`<article class="panel card"><h3>${R.name}${R.id==='price'?' <button class="info" data-info="cprice" aria-label="What is a carbon price?">?</button>':''}</h3><p>${R.text}</p><p class="aff"><b>Affects:</b> ${R.aff}</p>
-  <div class="opts" role="group" aria-label="${R.name}">${R.levels.map((l,i)=>{const cost=[R.upkeep[i]?`support −${R.upkeep[i]}/yr`:'',R.fx[i].rev?`budget +$${R.fx[i].rev}bn/yr`:''].filter(Boolean).join(' · ')||'no cost';
+  return`<article class="panel card"><h3>${R.name}${R.id==='price'?' <button class="info" data-info="cprice" aria-label="What is a carbon tax?">?</button>':''}</h3><p>${R.text}</p><p class="aff"><b>Affects:</b> ${R.aff}</p>
+  <div class="opts" role="group" aria-label="${R.name}">${R.levels.map((l,i)=>{const db=(R.id==='price'?S.taxRev(st,i)-S.taxRev(st,0):0)-CFG.contribPer*R.upkeep[i],rate=R.fx[i].rate?`$${R.fx[i].rate} a tonne`:'',cost=i?[R.upkeep[i]?`support −${R.upkeep[i]} a year`:'',`budget next year ${db<0?'−':'+'}$${Math.abs(Math.round(db))}bn`].filter(Boolean).map(t=>`<i class="nw">${t}</i>`).join(' · '):'no cost';
    const fx=i&&vis?`<span class="fx">Compared with off: ${fxLine(ruleFx(R.id,i),base,R.id==='air')}</span>`:(i?'':'<span class="fx">no change from today</span>');
-   return`<button class="opt ${cur===i?'on':''}" aria-pressed="${cur===i}" data-rule="${R.id}:${i}" ${st.over?'disabled':''}><b>${l}</b><span class="cost">${cost}</span>${fx}</button>`}).join('')}</div></article>`}).join('')}
+   return`<button class="opt ${cur===i?'on':''}" aria-pressed="${cur===i}" data-rule="${R.id}:${i}" ${st.over?'disabled':''}><b>${l}</b><span class="rate">${rate}</span><span class="cost">${cost}</span>${fx}</button>`}).join('')}</div></article>`}).join('')}
 const yrs=(a,b)=>b>60?`${a} years at the earliest, likely much longer`:`about ${a}–${b} years`;
 function research(){const st=G.st;
  $('research').innerHTML=TECHS.map(T=>{const t=st.tech[T.id];let when='Mature';
@@ -882,9 +902,9 @@ function gfxInit(){globe=new GFX.Globe(128,58,{rim:true});mini=new GFX.Globe(14,
 // ---------- Explanations and plan feedback
 const INFO={
  cbudget:['Carbon budget','How much more CO₂ the world can release and still have an even chance of keeping warming under a given level. Every tonne emitted spends it, and only removing CO₂ from the air can give some back.','On 1 January 2027 about 87 billion tonnes are left for 1.5 °C: about two years at today\'s 42 billion tonnes a year. For 1.7 °C it\'s about 457, and for 2 °C about 1,007. Source: Indicators of Global Climate Change 2025.'],
- cprice:['Carbon price','A charge on every tonne of CO₂ that companies and power plants release. Coal, oil and gas become more expensive, so cleaner options win on price without you having to build them. The money raised goes into your budget.','It takes about two years to reach full effect as businesses adjust. Many countries already use one, through emissions trading or a carbon tax.'],
- support:['Public support','How strongly people back your climate programme, from 0 to 100. Every rule in force uses some each year.','It recovers by itself slowly, and rises with finished projects, cleaner air and climate disasters. It falls with wildfires, power-price spikes and protests. If it runs out, your most expensive rule is switched off.'],
- money:['Budget','Public money you can spend this year, in billions of US dollars: a base of $300bn, plus carbon-price revenue and the climate finance agreed at each summit.','Research funding is paid at the end of the year. Unspent money carries over, up to $600bn.'],
+ cprice:['Carbon tax','A tax on every tonne of CO₂ that companies and power plants release: $50 a tonne at Moderate, $100 at High. Coal, oil and gas become more expensive, so cleaner options win on price without you having to build them.','Governments return most of what it raises to households and businesses; 8% goes into your budget. Because it\'s charged per tonne, the revenue shrinks as emissions fall: a carbon tax that works earns less every year. It takes about two years to reach full effect as businesses adjust. Many countries already price carbon, through a tax or emissions trading.'],
+ support:['Public support','How strongly people back your climate programme, from 0 to 100. Every rule in force uses some each year, and governments pay into your budget according to it: $150bn a year plus $3bn for every point.','It recovers by itself slowly, and rises with finished projects, cleaner air and climate disasters. It falls with wildfires, power-price spikes and protests. If it runs out, your most expensive rule is switched off.'],
+ money:['Budget','Public money you can spend this year, in billions of US dollars. It comes from three places: government contributions, which rise and fall with public support ($150bn a year plus $3bn per point); part of the carbon tax revenue, which shrinks as emissions fall; and climate finance agreed at each five-year summit, which grows when world emissions fall.','Research funding is paid at the end of the year. Unspent money carries over, up to $600bn. A global recession can cut a year\'s budget.'],
  stages:['Technology stages','Prototype, demonstration, early adoption, mature: the readiness stages the International Energy Agency uses. Funding research raises a technology\'s chance of reaching the next stage each year.','No amount of money can skip the minimum years a stage takes. Some projects need a technology at a certain stage before you can build them.'],
  plan:['Where your plan leads','The game runs your world forward to 2050 eight times, keeping today\'s rules, research and projects, building nothing new and skipping surprise events.','Every option on this page shows its own projection, so you can see what it changes before you choose. The numbers are averages of the eight runs.']};
 
@@ -961,7 +981,8 @@ const good=(v,lowerIsBetter=true)=>Math.abs(v)<0.005?'':((v<0)===lowerIsBetter?'
 let lastChange=null;
 function noteChange(label,before){const a=plan();lastChange={label,dT:a.T-before.T,dE:a.E35!=null&&before.E35!=null?a.E35-before.E35:a.E50-before.E50,eLab:a.E35!=null?'2035':'2050',y0:before.y15,y1:a.y15,at:Date.now()}}
 function supportNext(st){const up=RULES.reduce((s,R)=>s+R.upkeep[st.rules[R.id].lvl],0);return{up,next:clamp(st.mandate+2-up+(st.rules.air.lvl?1:0),0,100)}}
-function moneyNext(st){return Math.min(CFG.bankCap,st.money-S.researchCost(st))+CFG.base+(RU.price.fx[st.rules.price.lvl].rev||0)+st.finance-st.pen}
+function nextInc(st){const sp=supportNext(st).next;return{sp,contrib:S.contrib(sp),tax:S.taxRev(st),finance:st.finance,pen:st.pen,rc:S.researchCost(st)}}
+function moneyNext(st){const n=nextInc(st);return Math.min(CFG.bankCap,Math.max(0,st.money-n.rc))+n.contrib+n.tax+n.finance-n.pen}
 function planPanel(){const st=G.st;if(st.over){['planR','planB'].forEach(id=>$(id).innerHTML='<p class="note">The run has ended. Start a new game to plan again.</p>');return}
  const p=plan(),gT=G.gh.T,sp=supportNext(st),mn=moneyNext(st);
  const y15=st.cum>=CFG.cb0?'already spent':p.y15?String(p.y15):'not before 2050';

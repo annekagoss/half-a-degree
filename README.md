@@ -10,7 +10,7 @@ Open `prototype/index.html` in a browser. It runs offline.
 
 The yearly turn has three steps:
 
-1. **Budget and rules.** Turn on a carbon price, coal phase-out, efficiency standards, methane rules or clean-air standards. Each rule uses up some public support every year it's in force.
+1. **Budget and rules.** Turn on a carbon tax, coal phase-out, efficiency standards, methane rules or clean-air standards. Each rule uses up some public support every year it's in force. Your budget comes from government contributions that rise and fall with public support, part of the carbon tax revenue (which shrinks as emissions fall), and climate finance agreed at five-yearly summits.
 2. **Research and build.** Fund technologies through the IEA readiness stages and place projects in regions. Every project has physical trade-offs.
 3. **Earth responds.** The climate and the doughnut update, events may ask you to choose, and the next turn opens with a review of what changed compared with doing nothing.
 
@@ -32,7 +32,7 @@ The yearly turn has three steps:
 node tests/headless-sim.js prototype/index.html
 ```
 
-Expected: with no action, warming ends near 2.06 °C in 2050; with a strong build-out, near 1.72 °C.
+Expected: with no action, warming ends near 2.06 °C in 2050; with a strong build-out, about 1.72–1.75 °C.
 
 ## Data and credits
 
