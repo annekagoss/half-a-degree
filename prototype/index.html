@@ -58,6 +58,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .dl:hover,.dl:focus-visible{background:#0a1020cc;color:var(--ink);outline:1px solid var(--acc)}
 .dl b{color:var(--ink);font-weight:600}
 .tight .dl:not(.in) b{display:block}.tight .dl:not(.in){text-align:center}
+.dl.in.cr{color:#ffd166}
 .dl.in{font-size:11px;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}
 .inst{background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:10px 12px 12px;position:relative}
 .inst::before,.inst::after{content:"";position:absolute;width:8px;height:8px;border:2px solid var(--acc);opacity:.6}
@@ -103,6 +104,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #pop.wide{max-width:400px}
 #pop .wk{font-size:12px;color:var(--muted);margin-top:-4px}
 #pop .wby{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);background:#ffffff08;border-radius:8px;padding:6px 8px}#pop .wby span:first-child{color:var(--ink);font-weight:600}#pop .wby b{color:var(--ink)}
+#pop .wlk{font-size:13px;color:var(--muted);margin:0 0 6px}#pop .wn{background:none;border:0;padding:0;min-height:0;font:inherit;color:var(--acc);text-decoration:underline dotted;cursor:pointer}
+#pop .wcr{font-size:13px;color:var(--muted);border-left:3px solid #ffd166;padding-left:8px}
 #pop .wh{margin:8px 0 2px;font-weight:600}#pop .wh small{font-weight:400}
 #pop .wl{margin:0 0 6px;padding-left:16px;font-size:13px;color:var(--muted)}#pop .wl b{color:var(--ink);font-weight:600}#pop .wl li{margin:2px 0}
 .wdg{font-size:12px;color:var(--muted);margin:4px 0}.wdg b{color:var(--ink);font-weight:600}
@@ -111,6 +114,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .dtab th,.dtab td{padding:2px 0;border-bottom:1px dotted var(--edge);text-align:right;white-space:nowrap}
 .dtab th[scope=row],.dtab thead th:first-child{text-align:left}
 .dtab thead th{font-size:11px;color:var(--muted);font-weight:600;padding-top:8px}.dtab td{padding-left:8px}.dtab td:last-child{color:var(--muted)}
+.dtab .crt{font-size:11px;color:#ffd166;font-weight:600}
 .dtab .wn{background:none;border:0;padding:0;min-height:0;font:inherit;color:var(--ink);cursor:pointer;text-align:left}.dtab .wn:hover{color:var(--acc);text-decoration:underline dotted}
 .info.wq{margin-left:8px;padding:0 10px;vertical-align:0}
 .wleg button{display:flex;justify-content:space-between;gap:8px;border:0;border-bottom:1px dotted var(--edge);border-radius:0;background:none;padding:2px 0;min-height:0;font:inherit;color:inherit;text-align:left;cursor:pointer}.wleg button:hover span{color:var(--acc)}
@@ -221,7 +225,7 @@ textarea{width:100%;min-height:180px;background:#0a1020;color:var(--ink);border:
       <li><b>1 · Budget and rules:</b> switch rules on or off. Each uses up some public support every year it's in force. Governments pay into your budget according to public support, so rules cost money as well as support; a carbon tax adds revenue that shrinks as emissions fall. Every option shows where it would take your world by 2050 before you pick it.</li>
       <li><b>2 · Research and build:</b> fund technologies ($30bn a year each) to speed them through their stages, and spend your budget on projects in the regions. Read each card's catch: upfront emissions, grid slots, fire risk, reservoir methane.</li>
       <li><b>3 · End the year</b> with the button at the top. Projects finish building, the Earth responds on the dashboard, and events may ask you to choose.</li>
-      <li><b>Read the dashboard:</b> the Earth spins inside the doughnut. Coral wedges outside the green ring are planetary boundaries you're overshooting; coral wedges inside it are people falling short. Tap any wedge to see what it measures and which rules, projects and research move it; every option also shows which wedges it changes by 2050. The instrument panels on either side start folded: tap a panel's title to open it, and tap again to fold it away.</li>
+      <li><b>Read the dashboard:</b> the Earth spins inside the doughnut. Coral wedges outside the green ring are planetary boundaries you're overshooting; coral wedges inside it are people falling short. Tap any wedge to see what it measures and which rules, projects and research move it; every option also shows which wedges it changes by 2050. The rings are linked: damage to the planet feeds hunger and illness, and a food or health crisis (past the yellow line) drags incomes and your budget down. The instrument panels on either side start folded: tap a panel's title to open it, and tap again to fold it away.</li>
     </ol>
     <p class="note">A good first turn: methane rules on and a moderate carbon tax, then build solar in the Petro Bloc, protect standing forest in the Rising Giant, and methane capture in the Petro Bloc.</p>
   </details>
@@ -243,7 +247,7 @@ textarea{width:100%;min-height:180px;background:#0a1020;color:var(--ink);border:
         <canvas id="globe" width="256" height="256" tabindex="0" role="img" aria-label="Pixel Earth inside the doughnut of social and planetary boundaries. Drag the Earth or use the arrow keys to turn it."></canvas>
         <div id="dlabels"></div>
       </div>
-      <p class="cap" style="margin:0;justify-content:center"><span><i class="sw" style="background:#ff7f6b"></i>Your world</span><span><i class="sw" style="border:1px dotted #e7ecf6"></i>No action</span><span><i class="sw" style="background:#3fd18a"></i>Safe and just space</span><button class="info wq" data-info="dough">What is the doughnut?</button></p>
+      <p class="cap" style="margin:0;justify-content:center"><span><i class="sw" style="background:#ff7f6b"></i>Your world</span><span><i class="sw" style="border:1px dotted #e7ecf6"></i>No action</span><span><i class="sw" style="background:#3fd18a"></i>Safe and just space</span><span><i class="sw" style="border-top:2px dotted #ffd166;height:0"></i>Crisis level</span><button class="info wq" data-info="dough">What is the doughnut?</button></p>
       <div class="gctl" role="group" aria-label="Globe layer">
         <button id="lbio" aria-pressed="false">Biomes</button><button id="lanom" class="primary" aria-pressed="true">Warming since pre-industrial</button>
       </div>
@@ -311,7 +315,7 @@ textarea{width:100%;min-height:180px;background:#0a1020;color:var(--ink);border:
 
 <script>
 window.SIM=(()=>{
-const CFG={start:2027,end:2050,T0:1.42,ppm0:430,cb0:87,cb17:457,cb20:1007,tcre:0.00045,nonco2:0.0075,airborne:0.45,gtPerPpm:7.8,contrib0:150,contribPer:3,taxShare:0.08,bankCap:600,mandate0:50,fundCost:30};
+const CFG={start:2027,end:2050,T0:1.42,ppm0:430,cb0:87,cb17:457,cb20:1007,tcre:0.00045,nonco2:0.0075,airborne:0.45,gtPerPpm:7.8,contrib0:150,contribPer:3,taxShare:0.08,bankCap:600,mandate0:50,fundCost:30,inc0:0.74,np0:1.4,ne0:1.6,foodCrisis:0.18,healthCrisis:0.20,crisisK:0.3};
 const REGIONS=[
  {id:'north',name:'Rich North',blurb:'Wealthy and cold, with an ageing coal and gas fleet. Boreal forest and good geothermal.',biome:'Boreal forest and tundra',e0:11,g:0.015,ei:-0.015,ci:-0.010,coal:3,slots:2,so2:0.2},
  {id:'petro',name:'Petro Bloc',blurb:'Oil and gas exporters. Superb sun, leaky gas fields, deep rock for storing CO₂.',biome:'Drylands',e0:4.5,g:0.015,ei:-0.010,ci:-0.003,coal:0,slots:2,so2:0.1,solarBoost:1.3},
@@ -323,7 +327,9 @@ const RULES=[
  {id:'coal',name:'Coal phase-out law (2040)',levels:['Off','On'],upkeep:[0,3],text:'Sets a date to close all coal power. Expect protests in coal towns.',aff:'Coal power in the Rich North and Rising Giant shuts down faster.',fx:[{},{ciCoal:-0.015}]},
  {id:'eff',name:'Efficiency standards',levels:['Off','On'],upkeep:[0,2],text:'Rules that make cars, appliances and buildings use less energy.',aff:'Energy used per dollar of economic activity falls faster everywhere.',fx:[{},{ei:-0.006}]},
  {id:'meth',name:'Methane rules',levels:['Off','On'],upkeep:[0,1],text:'Require oil, gas and landfill operators to find and fix methane leaks.',aff:'Methane traps a lot of heat but fades within about a decade, so cuts slow warming quickly.',fx:[{},{meth:0.002}]},
- {id:'air',name:'Clean-air standards',levels:['Off','On'],upkeep:[0,1],text:'Limits sulphur and soot from smokestacks and vehicles. Saves lives now and wins support.',aff:'Health improves. The same pollution reflects sunlight, so removing it adds a little warming for about 12 years.',fx:[{},{air:1}]}];
+ {id:'air',name:'Clean-air standards',levels:['Off','On'],upkeep:[0,1],text:'Limits sulphur and soot from smokestacks and vehicles. Saves lives now and wins support.',aff:'Health improves. The same pollution reflects sunlight, so removing it adds a little warming for about 12 years.',fx:[{},{air:1}]},
+ {id:'fert',name:'Fertiliser rules',levels:['Off','On'],upkeep:[0,2],text:'Farmers test their soil, apply only the fertiliser crops can use, and keep runoff out of rivers.',aff:'Nitrogen and phosphorus runoff falls, and so does nitrous oxide, a strong greenhouse gas. Harvests dip for the first three years while farms adjust.',fx:[{},{np:-0.03,n2o:0.0003}]},
+ {id:'chem',name:'Chemical safety law',levels:['Off','On'],upkeep:[0,2],text:'New chemicals must be shown to be safe before they are sold, and "forever chemicals" (PFAS) are phased out. Industry pushes back.',aff:'Novel entities fall over time, cutting the damage to health and harvests and the risk of contamination scares.',fx:[{},{ne:-0.03}]}];
 const RU=Object.fromEntries(RULES.map(r=>[r.id,r]));
 const STAGES=['Prototype','Demonstration','Early adoption','Mature'];
 const TECHS=[
@@ -362,7 +368,7 @@ function newState(seed,ghost){
  const reg={};REGIONS.forEach(r=>reg[r.id]={gdp:1,eiI:1,ciI:1,base:r.e0,E:r.e0});
  const rules={};RULES.forEach(r=>rules[r.id]={lvl:0,since:CFG.start});
  const tech={};TECHS.forEach(t=>tech[t.id]={stage:t.stage,yrs:0,funded:false});
- const st={year:CFG.start,ghost:!!ghost,rs:seed|0,tb:seed|0,T:CFG.T0,ppm:CFG.ppm0,cum:0,E:0,money:contrib(CFG.mandate0),inc:{contrib:contrib(CFG.mandate0),tax:0,finance:0,pen:0,carry:0},mandate:CFG.mandate0,mnote:[],finance:0,pen:0,solarMult:1,solarBan:false,reg,rules,tech,proj:[],rest:REST.fossil,land:REST.land,soc:{energy:0.80,food:0.87,health:0.84,income:0.74},landOS:0.33,np:1.4,hist:[],log:[],pending:null,over:false};
+ const st={year:CFG.start,ghost:!!ghost,rs:seed|0,tb:seed|0,T:CFG.T0,ppm:CFG.ppm0,cum:0,E:0,money:contrib(CFG.mandate0),inc:{contrib:contrib(CFG.mandate0),tax:0,finance:0,pen:0,carry:0},mandate:CFG.mandate0,mnote:[],finance:0,pen:0,solarMult:1,solarBan:false,reg,rules,tech,proj:[],rest:REST.fossil,land:REST.land,soc:{energy:0.80,food:0.87,health:0.84,income:0.74},landOS:0.33,np:1.4,ne:1.6,hist:[],log:[],pending:null,over:false};
  st.E=REGIONS.reduce((s,r)=>s+r.e0,0)+st.rest+st.land;
  st.hist.push({year:st.year,T:st.T,E:st.E,ppm:st.ppm,north:REGIONS[0].e0,petro:REGIONS[1].e0,rising:REGIONS[2].e0,rest:st.rest,land:st.land,rem:0});
  return st}
@@ -391,7 +397,8 @@ function build(st,pid,rid){if(canBuild(st,pid,rid))return false;const P=PJ[pid],
 function setRule(st,id,lvl){if(st.over||st.rules[id].lvl===lvl)return;st.rules[id]={lvl,since:st.year};st.log.push({y:st.year,t:`${RU[id].name}: ${RU[id].levels[lvl].toLowerCase()}.`})}
 function toggleFund(st,id){const t=st.tech[id];if(st.over||t.stage>=3)return;t.funded=!t.funded;st.log.push({y:st.year,t:`${t.funded?'Funding':'Stopped funding'} ${TC[id].name}.`})}
 function fossil(st){return REGIONS.reduce((a,R)=>a+st.reg[R.id].E,0)+st.rest}
-function contrib(m){return CFG.contrib0+CFG.contribPer*clamp(m,0,100)}
+function econ(st){return st?clamp(st.soc.income/CFG.inc0,0.3,1.3):1}
+function contrib(m,st){return(CFG.contrib0+CFG.contribPer*clamp(m,0,100))*econ(st)}
 function taxRev(st,lvl=st.rules.price.lvl){return Math.round((RU.price.fx[lvl].rate||0)*fossil(st)*CFG.taxShare)}
 function researchCost(st){return TECHS.filter(T=>st.tech[T.id].funded).length*CFG.fundCost}
 function resolve(st,key){const p=st.pending;if(!p)return;let t='';
@@ -406,7 +413,7 @@ function step(st){
  if(!st.ghost){TECHS.forEach(T=>{const t=st.tech[T.id];if(t.funded){if(st.money>=CFG.fundCost)st.money-=CFG.fundCost;else{t.funded=false;ev.push(`Not enough budget to keep funding ${T.name}.`)}}})}
  TECHS.forEach((T,ti)=>{const t=st.tech[T.id];if(t.stage>=3){t.funded=false;return}t.yrs++;
   if(t.yrs>=T.minY[t.stage]){const p=T.speculative?(t.funded?0.05:0.01):(t.funded?0.35:0.12);if(h01((st.tb|0)^Math.imul(ti+1,0x9E3779B1)^Math.imul(st.year,0x85EBCA6B))<p){t.stage++;t.yrs=0;if(!st.ghost)ev.push(`${T.name} reaches ${STAGES[t.stage].toLowerCase()}.`)}}});
- let methCut=rfx(st,'meth','meth',y)+(st.tech.protein.stage>=3?0.001:0),unmask=0,extra=0,sink=0,remove=0,landCut=0,albedo=0,jobs=0,burned=0,spikes=0;
+ let methCut=rfx(st,'meth','meth',y)+rfx(st,'fert','n2o',y)+(st.tech.protein.stage>=3?0.001:0),unmask=0,extra=0,sink=0,remove=0,landCut=0,albedo=0,jobs=0,burned=0,spikes=0;
  const airOn=st.rules.air.lvl&&y-st.rules.air.since<12,store=st.tech.storage.stage>=3;
  const B={};
  REGIONS.forEach(R=>{const s=st.reg[R.id];let g=R.g+rfx(st,'price','g',y),ei=R.ei+rfx(st,'eff','ei',y),ci=R.ci+rfx(st,'price','ci',y)-(store?0.005:0);
@@ -439,9 +446,18 @@ function step(st){
  st.E=E;st.T+=CFG.tcre*E+CFG.nonco2-methCut+unmask+albedo;st.ppm+=E*CFG.airborne/CFG.gtPerPpm;st.cum+=E;
  const d=Math.max(0,st.T-1.3),so=st.soc,act=id=>st.proj.filter(p=>p.id===id&&y>=p.done).length,dmg=act('walls')?0.7:1;
  so.income=clamp(so.income+0.004-0.012*d*dmg,0,1);so.energy=clamp(so.energy+0.002,0,1);
- so.food=clamp(so.food+0.001-0.008*d*dmg-0.0015*act('refor'),0,1);
- so.health=clamp(so.health+0.0005-0.004*d+(st.rules.air.lvl?0.004:0)+0.001*act('retire'),0,1);
- st.landOS+=0.004*(st.land/REST.land)-0.002*act('refor')-0.001*act('boreal');st.np+=0.005-(st.tech.protein.stage>=3?0.02:0);
+ st.landOS+=0.004*(st.land/REST.land)-0.002*act('refor')-0.001*act('boreal');
+ st.np=Math.max(0,st.np+0.005-(st.tech.protein.stage>=3?0.02:0)+rfx(st,'fert','np',y));st.ne=Math.max(0,st.ne+0.01+rfx(st,'chem','ne',y));
+ // Planetary boundaries feed the social foundation, measured against where they stood at the start:
+ // drought and floods (freshwater), lost pollinators, soils and fish (biosphere), dying shellfish and reefs
+ // (acidification), runoff that kills fisheries and fouls water (N and P), chemicals that harm people and pollinators.
+ const W=wedgeVals(st),dFW=W.fw-W0.fw,dBI=W.bio-W0.bio,dAC=W.acid-W0.acid,dNP=st.np-CFG.np0,dNE=st.ne-CFG.ne0,adjust=st.rules.fert.lvl&&y-st.rules.fert.since<3?0.003:0;
+ so.food=clamp(so.food+0.001-0.004*d*dmg-(0.01*dFW+0.006*dBI+0.004*dAC)*dmg-0.0006*act('refor')-0.006*dNP-0.003*dNE-adjust,0,0.97);
+ so.health=clamp(so.health+0.0005-0.002*d-0.006*dFW-0.003*dBI-0.001*dAC+(st.rules.air.lvl?0.004:0)+0.001*act('retire')-0.002*dNP-0.006*dNE,0,0.97);
+ // When hunger or illness passes a crisis level, people can't work and incomes fall fast.
+ const crisis=Math.max(0,1-so.food-CFG.foodCrisis)+Math.max(0,1-so.health-CFG.healthCrisis);
+ so.income=clamp(so.income-CFG.crisisK*crisis,0,1);
+ if(crisis>0&&!st.crisis&&!st.ghost)ev.push('Hunger and illness pass crisis levels in the poorer regions. Incomes are falling, and governments have less to give.');st.crisis=crisis>0;
  if(!st.ghost){
   const note=[];let dm=2;note.push('+2 recovery');
   RULES.forEach(R=>{const u=R.upkeep[st.rules[R.id].lvl];if(u){dm-=u;note.push(`−${u} ${R.name.toLowerCase()}`)}});
@@ -455,21 +471,24 @@ function step(st){
   st.mnote=note;
   if((y+1)%5===0){const past=st.hist.length>=5?st.hist[st.hist.length-5].E:st.hist[0].E,fell=past-E;st.finance=Math.round(clamp(30+fell*30,0,150));
    ev.push(`Global summit: emissions ${fell>0?'fell':'rose'} ${Math.abs(fell).toFixed(1)} Gt over five years. Climate finance set at $${st.finance}bn a year.`)}
-  st.inc={contrib:contrib(st.mandate),tax:taxRev(st),finance:st.finance,pen:st.pen,carry:Math.min(CFG.bankCap,st.money)};st.money=st.inc.carry+st.inc.contrib+st.inc.tax+st.inc.finance-st.inc.pen;st.pen=0;
+  st.inc={contrib:contrib(st.mandate,st),tax:taxRev(st),finance:st.finance,pen:st.pen,carry:Math.min(CFG.bankCap,st.money)};st.money=st.inc.carry+st.inc.contrib+st.inc.tax+st.inc.finance-st.inc.pen;st.pen=0;
   const r=rand(st),coalNow=st.rules.coal.lvl||st.proj.some(p=>p.id==='retire'&&p.done>=y-1);
   if(r<0.14){if(st.T>1.45){st.mandate+=5;ev.push('Record heatwave across three continents. Public appetite for action jumps.')}}
   else if(r<0.26){if(coalNow)st.pending={text:'Coal towns protest the closures. Thousands of jobs are at stake.',opts:[['Fund retraining and pensions ($40bn)','retrain'],['Slow the phase-out: law off for now','slow'],['Hold firm (support −6)','firm']]}}
   else if(r<0.33){if(st.proj.some(p=>p.id==='solar'))st.pending={text:'A supply-chain crunch sends solar panel prices soaring for a year.',opts:[['Keep building: solar costs 50% more this year','pay'],['Pause new solar this year','pause']]}}
   else if(r<0.39){st.pen=60;ev.push("Global recession: next year's budget falls by $60bn.")}
   else if(r<0.44){const c=TECHS.filter(T=>!T.speculative&&st.tech[T.id].stage<3);if(c.length){const T=c[Math.floor(rand(st)*c.length)];st.tech[T.id].stage++;st.tech[T.id].yrs=0;ev.push(`Surprise breakthrough: ${T.name} reaches ${STAGES[st.tech[T.id].stage].toLowerCase()}.`)}}}
+  if(rand(st)<0.03*st.ne){const R=REGIONS[Math.floor(rand(st)*REGIONS.length)];st.pen+=40;st.mandate-=4;st.soc.health=clamp(st.soc.health-0.01,0,1);ev.push(`Forever chemicals are found in drinking water across the ${R.name}. Clean-up costs $40bn next year, and support falls 4.`)}
  st.year++;st.hist.push({year:st.year,T:st.T,E,ppm:st.ppm,north:st.reg.north.E,petro:st.reg.petro.E,rising:st.reg.rising.E,rest:st.rest,land:st.land+extra,rem:sink+remove});
  ev.forEach(t=>st.log.push({y,t,e:1}));
  if(st.pending)st.log.push({y,t:`Decision needed: ${st.pending.text}`,e:1});
  if(st.year>CFG.end){st.over=true;st.pending=null}
  return ev}
 function endYear(st){if(st.over||st.pending)return null;return step(st)}
-function doughnut(st){const T=st.T,p=st.ppm;
- return{outer:[['Climate',(p-350)/350],['Acidification',(p-410)/410*3],['Aerosols',st.rules.air.lvl?-0.3:-0.2],['Land',st.landOS],['Biosphere',1+0.3*Math.max(0,T-1.4)+0.5*(st.landOS-0.33)],['Freshwater',0.35+0.25*Math.max(0,T-1.4)],['N and P',st.np],['Novel entities',1.6+0.01*(st.year-CFG.start)],['Ozone',-0.4]],
+function wedgeVals(st){const T=st.T;return{fw:0.35+0.25*Math.max(0,T-1.4),bio:1+0.3*Math.max(0,T-1.4)+0.5*(st.landOS-0.33),acid:(st.ppm-410)/410*3}}
+const W0=wedgeVals({T:CFG.T0,ppm:CFG.ppm0,landOS:0.33});
+function doughnut(st){const T=st.T,p=st.ppm,W=wedgeVals(st);
+ return{outer:[['Climate',(p-350)/350],['Acidification',W.acid],['Aerosols',st.rules.air.lvl?-0.3:-0.2],['Land',st.landOS],['Biosphere',W.bio],['Freshwater',W.fw],['N and P',st.np],['Novel entities',st.ne],['Ozone',-0.4]],
   inner:[['Energy access',1-st.soc.energy],['Food',1-st.soc.food],['Health',1-st.soc.health],['Income',1-st.soc.income]]}}
 // Projection of the current plan: same rules, research and projects, nothing new built, no events.
 // n runs with fixed seeds, so comparing two plans uses the same random draws (differences are the plan, not luck).
@@ -481,7 +500,7 @@ function forecast(st,mutate,n,traj){n=n||8;const r={T:0,E35:0,E50:0,health:0,y15
   const dd=doughnut(c);dd.outer.forEach(([,v],k)=>r.D.outer[k]+=v/n);dd.inner.forEach(([,v],k)=>r.D.inner[k]+=v/n)}
  r.T/=n;r.E35/=n;r.E50/=n;r.health/=n;r.y15=yc>n/2?Math.round(r.y15/yc):null;if(st.year>2035)r.E35=null;if(traj)r.traj=Object.keys(TT).map(y=>({year:+y,T:TT[y]/n,E:EE[y]/n}));return r}
 function ghostRun(seed){const g=newState(seed,true);g.dh=[{year:g.year,D:doughnut(g)}];while(!g.over){step(g);g.dh.push({year:g.year,D:doughnut(g)})}return g}
-return{CFG,REGIONS,RG,RULES,RU,TECHS,TC,STAGES,PROJ,PJ,newState,step,endYear,build,canBuild,costOf,slotsFree,setRule,toggleFund,researchCost,fossil,contrib,taxRev,resolve,doughnut,ghostRun,forecast}})();
+return{CFG,REGIONS,RG,RULES,RU,TECHS,TC,STAGES,PROJ,PJ,newState,step,endYear,build,canBuild,costOf,slotsFree,setRule,toggleFund,researchCost,fossil,contrib,econ,taxRev,resolve,doughnut,ghostRun,forecast}})();
 </script>
 <footer class="band note">Homage: <i>SimEarth: The Living Planet</i> (Maxis, 1990), designed by Will Wright and Fred Haslam with advice from James Lovelock. The lettering, Earth and music here are original; the music is generated live in your browser and darkens as the planet warms.</footer>
 <script>
@@ -706,7 +725,7 @@ function budget(){const st=G.st,n=nextInc(st),lvl=st.rules.price.lvl,rate=RU.pri
  <p class="note">This year: $${Math.round(inc.contrib)}bn from governments${inc.tax?`, $${inc.tax}bn from the carbon tax`:''}${inc.finance?`, $${inc.finance}bn climate finance`:''}${inc.carry?`, $${Math.round(inc.carry)}bn carried over`:''}${inc.pen?`, −$${inc.pen}bn recession`:''}.</p>
  <h3 class="srch">Where next year's money comes from</h3>
  <ul class="srcs">
- ${row('Government contributions',n.contrib,`Governments pay in more when the public backs your programme: $${CFG.contrib0}bn a year plus $${CFG.contribPer}bn for every point of public support. Support next year: about ${Math.round(n.sp)}.`)}
+ ${row('Government contributions',n.contrib,`Governments pay in more when the public backs your programme: $${CFG.contrib0}bn a year plus $${CFG.contribPer}bn for every point of public support, scaled by how the world economy is doing. Support next year: about ${Math.round(n.sp)}. Economy: ${Math.round(S.econ(st)*100)}% of 2027${S.econ(st)<0.97?', shrunk by hunger and illness':''}.`)}
  ${row('Carbon tax',n.tax,lvl?`${Math.round(CFG.taxShare*100)}% of what a $${rate}-a-tonne tax raises on ${S.fossil(st).toFixed(1)} Gt of fossil CO₂. It shrinks as emissions fall.`:'The carbon tax is off. Turn it on below to add revenue.')}
  ${row('Climate finance',n.finance,`Set at each five-year global summit by how much world emissions fell. Next summit at the end of ${nextSummit}.`)}
  ${n.pen?row('Recession',n.pen,'A one-year drop after a global recession.',true):''}
@@ -721,7 +740,7 @@ function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
 function rules(){const st=G.st,vis=!$('v-rules').hidden;
  $('rules').innerHTML=RULES.map(R=>{const cur=st.rules[R.id].lvl,base=vis?ruleFx(R.id,0):null;
   return`<article class="panel card"><h3>${R.name}${R.id==='price'?' <button class="info" data-info="cprice" aria-label="What is a carbon tax?">?</button>':''}</h3><p>${R.text}</p><p class="aff"><b>Affects:</b> ${R.aff}</p>
-  <div class="opts" role="group" aria-label="${R.name}">${R.levels.map((l,i)=>{const db=(R.id==='price'?S.taxRev(st,i)-S.taxRev(st,0):0)-CFG.contribPer*R.upkeep[i],rate=R.fx[i].rate?`$${R.fx[i].rate} a tonne`:'',cost=i?[R.upkeep[i]?`support −${R.upkeep[i]} a year`:'',`budget next year ${db<0?'−':'+'}$${Math.abs(Math.round(db))}bn`].filter(Boolean).map(t=>`<i class="nw">${t}</i>`).join(' · '):'no cost';
+  <div class="opts" role="group" aria-label="${R.name}">${R.levels.map((l,i)=>{const db=(R.id==='price'?S.taxRev(st,i)-S.taxRev(st,0):0)-CFG.contribPer*R.upkeep[i]*S.econ(st),rate=R.fx[i].rate?`$${R.fx[i].rate} a tonne`:'',cost=i?[R.upkeep[i]?`support −${R.upkeep[i]} a year`:'',`budget next year ${db<0?'−':'+'}$${Math.abs(Math.round(db))}bn`].filter(Boolean).map(t=>`<i class="nw">${t}</i>`).join(' · '):'no cost';
    const fx=i&&vis?`<span class="fx">Compared with off: ${fxLine(ruleFx(R.id,i),base,R.id==='air')}</span><span class="fx">${wedgeDelta(ruleFx(R.id,i),base)}</span>`:(i?'':'<span class="fx">no change from today</span>');
    return`<button class="opt ${cur===i?'on':''}" aria-pressed="${cur===i}" data-rule="${R.id}:${i}" ${st.over?'disabled':''}><b>${l}</b><span class="rate">${rate}</span><span class="cost">${cost}</span>${fx}</button>`}).join('')}</div></article>`}).join('')}
 const yrs=(a,b)=>b>60?`${a} years at the earliest, likely much longer`:`about ${a}–${b} years`;
@@ -775,7 +794,7 @@ let dScale=2,padX=84,padY=30;
 const BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>v/16);
 const hx=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
 const dith=(a,b,t,x,y)=>t>BY[(y&3)*4+(x&3)]?b:a;
-const DCOL={band0:hx('#1b6345'),band1:hx('#4fd394'),ov0:hx('#ff7f6b'),ov1:hx('#b83c34'),sf0:hx('#f39184'),sf1:hx('#a9433b'),slot:hx('#111b31'),safe:hx('#8affbf'),ref:hx('#33426a'),star:hx('#8892a8'),ghost:hx('#e7ecf6')};
+const DCOL={band0:hx('#1b6345'),band1:hx('#4fd394'),ov0:hx('#ff7f6b'),ov1:hx('#b83c34'),sf0:hx('#f39184'),sf1:hx('#a9433b'),slot:hx('#111b31'),safe:hx('#8affbf'),ref:hx('#33426a'),star:hx('#8892a8'),ghost:hx('#e7ecf6'),crisis:hx('#ffd166')};
 function ghostD(year){const h=G.gh.dh;if(!h)return null;return(h.find(x=>x.year===Math.min(year,h[h.length-1].year))||h[h.length-1]).D}
 function drawDonut(Dv,dl,Gv){if(!G)return;const D=Dv||S.doughnut(G.st),GD=Gv||ghostD(G.st.year),ctx=dcan.getContext('2d'),img=ctx.createImageData(DN,DN),P=img.data;
  const put=(k,c)=>{P[k]=c[0];P[k+1]=c[1];P[k+2]=c[2];P[k+3]=255};
@@ -786,6 +805,7 @@ function drawDonut(Dv,dl,Gv){if(!G)return;const D=Dv||S.doughnut(G.st),GD=Gv||gh
   if(GD&&r>=R2){const i=Math.floor(a/40),aw=a-i*40,gv=GD.outer[i][1],rg=R2+Math.min(gv,1.6)*KO,px=Math.PI/180*r;
    if(gv>0&&aw>=2&&aw<=38&&((Math.abs(r-rg)<0.6)||(r<=rg&&((aw-2)*px<1||(38-aw)*px<1)))&&(x+y)%2===0){put(k,DCOL.ghost);continue}}
   if(r<R1){const i=Math.floor(a/90),aw=a-i*90;if(aw<3||aw>87)continue;const depth=Math.min(D.inner[i][1]/0.5,1)*(R1-RGI-2);
+   if((i===1||i===2)&&Math.abs(r-(R1-(i===1?CFG.foodCrisis:CFG.healthCrisis)/0.5*(R1-RGI-2)))<1&&Math.floor(aw*r*Math.PI/180/3)%3!==2){put(k,DCOL.crisis);continue}
    if(r>=R1-depth)put(k,dith(DCOL.sf0,DCOL.sf1,(R1-r)/(R1-RGI),x,y));else if(r>RGI+2)put(k,DCOL.slot);continue}
   if(r<R2){put(k,dith(DCOL.band0,DCOL.band1,1.15*(1-Math.abs(2*(r-R1)/(R2-R1)-1)),x,y));continue}
   const i=Math.floor(a/40),aw=a-i*40,v=D.outer[i][1];
@@ -796,7 +816,7 @@ function drawDonut(Dv,dl,Gv){if(!G)return;const D=Dv||S.doughnut(G.st),GD=Gv||gh
  ctx.putImageData(img,0,0);
  const badge=d=>dl&&Math.abs(d)>=0.05?`<em class="dd ${d>0?'o':'s'}">${d>0?'▲':'▼'}${Math.abs(d).toFixed(1)}</em>`:'';
  const lab=[];D.outer.forEach(([n,v],i)=>lab.push({k:'w:o'+i,n,a:i*40+20,r:R2+1.6*KO+7,html:`<b>${n}</b> ${v>0?'+'+Math.round(v*100)+'%':'safe'}${dl?badge(dl.outer[i]):''}`,cls:''}));
- D.inner.forEach(([n,v],i)=>lab.push({k:'w:i'+i,n,a:i*90+45,r:(RGI+R1)/2+1,html:n.split(' ')[0]+(dl?badge(dl.inner[i]):''),cls:'in'}));
+ D.inner.forEach(([n,v],i)=>{const cr=(i===1&&v>CFG.foodCrisis)||(i===2&&v>CFG.healthCrisis);lab.push({k:'w:i'+i,n,a:i*90+45,r:(RGI+R1)/2+1,html:n.split(' ')[0]+(cr?' · crisis':'')+(dl?badge(dl.inner[i]):''),cls:'in'+(cr?' cr':'')})});
  $('dlabels').innerHTML=lab.map(l=>`<button class="dl ${l.cls}" data-info="${l.k}" data-a="${l.a}" data-r="${l.r}" aria-label="${l.n}: what is it and what moves it?">${l.html}</button>`).join('');posLabels()}
 function wedgeAt(e){const rc=$('globe').getBoundingClientRect(),x=(e.clientX-rc.left)/rc.width*DN,y=(e.clientY-rc.top)/rc.height*DN,dx=x-DC,dy=y-DC,r=Math.hypot(dx,dy),a=(Math.atan2(dx,-dy)*180/Math.PI+360)%360;
  if(r<RGI||r>R2+1.6*KO+4)return null;return r<R1?'w:i'+Math.floor(a/90):'w:o'+Math.floor(a/40)}
@@ -896,13 +916,13 @@ function instBody(id){const st=G.st,last=st.hist[st.hist.length-1];
   return`<div class="gr"><b>${R.name}</b><div class="blocks" role="img" aria-label="${vre} of ${total} grid slots used, ${coal*100} GW of coal left">${bl.join('')}</div><small>Wind and solar: ${vre} of ${total} slots${vre>total?' (some output wasted)':''} · coal left: ${coal*100} GW · firm clean plants: ${firm}</small></div>`}).join('')+`<p class="cap"><span><i class="sw" style="background:#4cc9f0"></i>Slot in use</span><span><i class="sw" style="border:1px solid #2c3a5c"></i>Free slot</span><span><i class="sw" style="background:#ff6b5b"></i>Over capacity</span><span><i class="sw" style="background:#59606e"></i>100 GW of coal</span></p>`;
  if(id==='tech')return`<ul class="techl">${TECHS.map(T=>{const t=st.tech[T.id];return`<li><span>${T.name}${t.funded?' <span class="s">· funded</span>':''}</span><span class="pills" role="img" aria-label="${STAGES[t.stage]}">${STAGES.map((_,i)=>`<span class="${i<=t.stage?'f':''}"></span>`).join('')}</span><small>${STAGES[t.stage]}</small></li>`}).join('')}</ul>`;
  if(id==='dough'){const D=S.doughnut(st),GD=ghostD(st.year),ov=v=>v>0?'+'+Math.round(v*100)+'%':'safe',
-  row=(k,n,v,g,f,bad)=>`<tr><th scope="row"><button class="wn" data-info="${k}">${n}</button></th><td class="${bad?'o':'s'}">${f(v)}</td><td>${GD?f(g):'–'}</td></tr>`;
+  row=(k,n,v,g,f,bad,cr)=>`<tr><th scope="row"><button class="wn" data-info="${k}">${n}</button>${cr?' <span class="crt">crisis</span>':''}</th><td class="${bad?'o':'s'}">${f(v)}</td><td>${GD?f(g):'–'}</td></tr>`;
   return`<p class="cap" style="margin-top:0">Tap a name to see what it measures and what moves it. <button class="info" data-info="dough" aria-label="What is the doughnut?">?</button></p>
   <table class="dtab"><thead><tr><th scope="col">Planetary boundary</th><th scope="col">Now</th><th scope="col">No action</th></tr></thead><tbody>
   ${D.outer.map(([n,v],i)=>row('w:o'+i,n,v,GD&&GD.outer[i][1],ov,v>0)).join('')}</tbody>
   <thead><tr><th scope="col">Shortfall</th><th scope="col">Now</th><th scope="col">No action</th></tr></thead><tbody>
-  ${D.inner.map(([n,v],i)=>row('w:i'+i,n,v,GD&&GD.inner[i][1],pct,v>0.05)).join('')}</tbody></table>
-  <p class="cap">Over: how far past its safe limit (the dotted ring is 100% over). Shortfall: share of people in the poorer regions going without. Dotted outlines on the doughnut show the no-action world.</p>`}
+  ${D.inner.map(([n,v],i)=>row('w:i'+i,n,v,GD&&GD.inner[i][1],pct,v>0.05,(i===1&&v>CFG.foodCrisis)||(i===2&&v>CFG.healthCrisis))).join('')}</tbody></table>
+  <p class="cap">Over: how far past its safe limit (the dotted ring is 100% over). Shortfall: share of people in the poorer regions going without. Food past ${Math.round(CFG.foodCrisis*100)}% or Health past ${Math.round(CFG.healthCrisis*100)}% is a crisis (yellow line): incomes fall fast, and so does your budget. Dotted outlines on the doughnut show the no-action world.</p>`}
  return''}
 function instruments(){if(!G)return;
  ['L','R'].forEach(sd=>{$('edge'+sd).innerHTML=SIDES[sd].map(id=>{const on=EXP.has(id);return`<section class="inst${on?' open':''}" aria-label="${INST[id]}"><header><button class="ih" data-inst="${id}" aria-expanded="${on}" aria-controls="ib-${id}"><span class="chev" aria-hidden="true"></span><h3>${INST[id]}</h3><span class="iv">${instSum(id)}</span></button>${on&&(id==='temp'||id==='emis')?`<button class="vb" data-view aria-label="Show ${view==='long'?'2027 to 2050':'1950 to 2050'}">${view==='long'?'2027–2050':'1950–2050'}</button>`:''}</header><div class="ib${id===justOpened?' fadein':''}" id="ib-${id}"${on?'':' hidden'}>${on?instBody(id):''}</div></section>`}).join('')});
@@ -934,7 +954,7 @@ function gfxInit(){globe=new GFX.Globe(128,58,{rim:true});mini=new GFX.Globe(14,
 // Paths from your choices to the wedges. 'warm' = anything that slows warming (CO₂ or methane).
 const PATHS={co2:{rules:['price','coal','eff'],proj:['solar','wind','grid','retire','nuclear','geo','hydro','heat','steelp','protect','refor','boreal','dacp'],tech:['storage','steel','smr','egs','dac','protein']},
  warm:{rules:['price','coal','eff','meth'],proj:['solar','wind','grid','retire','nuclear','geo','hydro','heat','steelp','protect','refor','boreal','dacp','methcap'],tech:['storage','steel','smr','egs','dac','protein']},
- air:{rules:['air'],proj:['retire'],tech:[]},land:{rules:[],proj:['protect','refor','boreal'],tech:['protein']},np:{rules:[],proj:[],tech:['protein']},
+ air:{rules:['air'],proj:['retire'],tech:[]},land:{rules:[],proj:['protect','refor','boreal'],tech:['protein']},np:{rules:['fert'],proj:[],tech:['protein']},chem:{rules:['chem'],proj:[],tech:[]},
  access:{rules:[],proj:['mini'],tech:[]},adapt:{rules:[],proj:['walls'],tech:[]}};
 const WARMW='Biosphere, Freshwater, Food, Health and Income';
 const SHORTP={solar:'solar',wind:'wind',grid:'grid upgrades',retire:'coal buyouts',nuclear:'nuclear',geo:'geothermal',hydro:'hydro',heat:'heat pumps',steelp:'green steel',protect:'forest protection',refor:'tropical reforestation',boreal:'boreal forests',dacp:'air capture',methcap:'methane capture',mini:'mini-grids',walls:'sea walls'};
@@ -942,18 +962,18 @@ const SHORTT={storage:'storage',steel:'green steel',smr:'small reactors',egs:'ge
 function noAct(){if(!G.na)G.na=S.forecast(S.newState(G.seed),null,8);return G.na}
 const WEDGE={
  'Climate':{full:'Climate change',paths:['co2'],m:st=>`CO₂ in the air: ${Math.round(st.ppm)} ppm. The safe limit is 350 ppm, so 100% over means 700 ppm.`,why:'The CO₂ level sets how much heat the planet keeps.'},
- 'Acidification':{full:'Ocean acidification',paths:['co2'],m:st=>`The ocean takes up about a quarter of the CO₂ we emit and turns more acidic. The game tracks it from CO₂ in the air (${Math.round(st.ppm)} ppm).`,why:'Acidic water dissolves shells and coral reefs.',note:'Only cutting CO₂ helps: methane cuts slow warming but don\'t touch this one.'},
+ 'Acidification':{full:'Ocean acidification',paths:['co2'],feeds:1,m:st=>`The ocean takes up about a quarter of the CO₂ we emit and turns more acidic. The game tracks it from CO₂ in the air (${Math.round(st.ppm)} ppm).`,why:'Acidic water dissolves shells and coral reefs, and the fisheries that hundreds of millions of people eat from decline.',note:'Only cutting CO₂ helps: methane cuts slow warming but don\'t touch this one.'},
  'Aerosols':{full:'Air pollution (aerosols)',paths:['air'],m:()=>'Haze and soot from burning coal, diesel and crop waste. Within the global limit, but deadly where people breathe it.',why:'Dirty air also drives the Health shortfall.',note:'Haze also reflects sunlight, so clean-air standards and coal closures warm the planet a little. Cleaner air is still worth it for Health.'},
  'Land':{full:'Land-system change',paths:['land'],m:st=>`Forest cleared for farms and timber. Clearing now releases ${st.land.toFixed(1)} Gt of CO₂ a year.`,why:'Forests store carbon, make rain and shelter most land species.',note:'Tropical reforestation competes with farmland, so it can raise the Food shortfall a little.'},
- 'Biosphere':{full:'Biosphere integrity',paths:['warm','land'],m:()=>'The health of species and ecosystems, driven here by warming and forest clearing.',why:'Species are dying out many times faster than the natural rate.'},
- 'Freshwater':{full:'Freshwater change',paths:['warm'],m:()=>'Rivers, rainfall and soil moisture shifting away from what farms and forests rely on. Driven here by warming.',why:'Droughts and floods follow.'},
- 'N and P':{full:'Nitrogen and phosphorus',paths:['np'],m:()=>'Fertiliser running off farms into rivers and seas. It grows every year as farming grows.',why:'It feeds algae that starve water of oxygen.',note:'Only alternative proteins move it so far: once mature they cut the farmland and fertiliser food needs.'},
- 'Novel entities':{full:'Novel entities',paths:[],m:()=>'Plastics, pesticides and other synthetic chemicals, released faster than anyone can test them.',why:'',note:'Not modelled yet: nothing in this prototype moves it, and it creeps up every year.'},
+ 'Biosphere':{full:'Biosphere integrity',paths:['warm','land'],feeds:1,m:()=>'The health of species and ecosystems, driven here by warming and forest clearing.',why:'Pollinators, living soils and fish stocks keep harvests up, and intact ecosystems hold back diseases that jump from animals to people.'},
+ 'Freshwater':{full:'Freshwater change',paths:['warm'],feeds:1,m:()=>'Rivers, rainfall and soil moisture shifting away from what farms and forests rely on. Driven here by warming.',why:'Droughts ruin harvests, and floods and dirty water spread disease.'},
+ 'N and P':{full:'Nitrogen and phosphorus',paths:['np'],feeds:1,m:()=>'Fertiliser running off farms into rivers and seas. It grows every year as farming grows.',why:'It feeds algae that starve water of oxygen, killing fisheries and fouling drinking water. Fertiliser also releases nitrous oxide, a strong greenhouse gas.',note:'Cutting it has a catch: fertiliser rules make harvests dip for the first three years while farms adjust.'},
+ 'Novel entities':{full:'Novel entities',paths:['chem'],feeds:1,m:()=>'Plastics, pesticides and other synthetic chemicals, released faster than anyone can test them. It creeps up every year.',why:'Some, like PFAS "forever chemicals", are linked to disease, and pesticides kill pollinators that crops need.',note:'The science is less certain than for climate: this boundary counts as crossed because chemicals are released faster than they can be tested. The further over it is, the likelier a contamination scare that costs $40bn and public support.'},
  'Ozone':{full:'Ozone depletion',paths:[],m:()=>'The ozone layer that blocks the sun\'s UV light.',why:'',note:'Safe and recovering thanks to the Montreal Protocol (1987). Nothing for you to do.'},
  'Energy access':{full:'Energy access',inner:1,paths:['access'],m:()=>'People in the poorer regions without reliable electricity.',why:'',note:'It also improves slowly by itself as economies grow.'},
- 'Food':{full:'Food',inner:1,paths:['warm','adapt'],m:()=>'People who don\'t get enough to eat. Heat, drought and floods cut harvests.',why:'',note:'Tropical reforestation competes for farmland and can raise it a little.'},
- 'Health':{full:'Health',inner:1,paths:['warm','air'],m:()=>'People whose health suffers from heat and dirty air.',why:''},
- 'Income':{full:'Income',inner:1,paths:['warm','adapt'],m:()=>'People living below the poverty line. Economies grow, but climate damage pulls them back.',why:''}};
+ 'Food':{full:'Food',inner:1,crisis:'foodCrisis',fed:[5,4,1,6,7],paths:['warm','adapt','np','chem'],m:()=>'People who don\'t get enough to eat. Heat, drought, floods, dying fisheries and lost pollinators all cut harvests.',why:'',note:'Tropical reforestation competes for farmland and can raise it a little.'},
+ 'Health':{full:'Health',inner:1,crisis:'healthCrisis',fed:[5,4,1,6,7],paths:['warm','air','np','chem'],m:()=>'People whose health suffers from heat, dirty air, dirty water, disease and toxic chemicals.',why:''},
+ 'Income':{full:'Income',inner:1,fedIn:[1,2],paths:['warm','adapt'],m:()=>'People living below the poverty line. Economies grow, but climate damage pulls them back, and a food or health crisis makes incomes fall fast because people are too sick or hungry to work.',why:'',note:'Income also sets how much governments can pay into your budget.'}};
 const wv=(ring,v)=>ring==='o'?Math.max(0,v):v; // visible wedge size
 const wfmt=(ring,v)=>ring==='o'?(v>0?'+'+Math.round(v*100)+'% over':'safe'):pct(v)+' short';
 function leverList(st,paths){const R=new Set(),P=new Set(),T=new Set();paths.forEach(k=>{PATHS[k].rules.forEach(x=>R.add(x));PATHS[k].proj.forEach(x=>P.add(x));PATHS[k].tech.forEach(x=>T.add(x))});
@@ -964,10 +984,12 @@ function leverList(st,paths){const R=new Set(),P=new Set(),T=new Set();paths.for
  return out}
 function wedgeCard(k){const st=G.st,ring=k[2],i=+k.slice(3),D=S.doughnut(st),row=(ring==='o'?D.outer:D.inner)[i],name=row[0],v=row[1],W=WEDGE[name];
  const pl=plan().D,na=noAct().D,pv=(ring==='o'?pl.outer:pl.inner)[i],gv=(ring==='o'?na.outer:na.inner)[i];
- const lv=W.paths.length?leverList(st,W.paths):[];
+ const lv=W.paths.length?leverList(st,W.paths):[],D0=S.doughnut(st),wl=(r,j)=>`<button class="wn" data-info="w:${r}${j}">${(r==='o'?D0.outer:D0.inner)[j][0]}</button>`;
+ const links=W.feeds?`<p class="wlk">Feeds into: ${wl('i',1)}, ${wl('i',2)}</p>`:W.fed?`<p class="wlk">Fed by: ${W.fed.map(j=>wl('o',j)).join(', ')}, and warming itself</p>`:W.fedIn?`<p class="wlk">Fed by: ${W.fedIn.map(j=>wl('i',j)).join(' and ')} crises, and warming itself</p>`:'';
+ const cr=W.crisis?`<p class="wcr">Crisis level: <b>${Math.round(CFG[W.crisis]*100)}% short</b>. Past it, incomes fall fast and governments have less to put in your budget.${v>CFG[W.crisis]?' <b class="o">In crisis now.</b>':''}</p>`:'';
  const status=ring==='o'?(v>0?`<b class="o">${Math.round(v*100)}% over</b> its safe limit`:'<b class="s">Within</b> its safe limit'):`<b class="${v>0.05?'o':'s'}">${pct(v)}</b> of people in the poorer regions fall short`;
  return`<h3>${W.full}</h3><p class="wk">${ring==='o'?'Outer ring · planetary boundary':'Inner ring · social foundation'}</p><p>${status}. ${W.m(st)}${W.why?' '+W.why:''}</p>
- <p class="wby"><span>By 2050</span><span>your plan <b>${wfmt(ring,pv)}</b></span><span>no action <b>${wfmt(ring,gv)}</b></span></p>
+ ${cr}${links}<p class="wby"><span>By 2050</span><span>your plan <b>${wfmt(ring,pv)}</b></span><span>no action <b>${wfmt(ring,gv)}</b></span></p>
  ${lv.length?`<p class="wh">What moves it${W.paths.includes('warm')?` <small>(anything that slows warming, CO₂ or methane)</small>`:W.paths.includes('co2')?' <small>(anything that cuts CO₂)</small>':''}</p><ul class="wl">${lv.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
  ${W.note?`<p><small>${W.note}</small></p>`:''}`}
 // Which wedges a project reaches, from what it does
@@ -982,11 +1004,11 @@ function wedgeDelta(a,b){const out=[];a.D.outer.forEach((v,k)=>out.push({n:S.dou
 
 // ---------- Explanations and plan feedback
 const INFO={
- dough:['The doughnut','Your scorecard. The outer ring is nine planetary boundaries, the safe limits for Earth\'s climate, oceans, land, water and chemistry: a wedge growing outward means the world is overshooting that limit. The inner ring is four basics everyone needs: energy, food, health and income. A wedge growing inward means people in the poorer regions are going without. The green ring between them is the safe and just space. Aim to pull every wedge back into it.',`Your choices reach the wedges along a few paths. Cutting CO₂ shrinks Climate and Acidification. Anything that slows warming, CO₂ or methane, also shrinks the warming wedges: ${WARMW}. Clean air helps Health, forests help Land, mini-grids help Energy access, and sea walls soften damage to Food and Income. Tap any wedge to see what moves it. After Kate Raworth's doughnut and the Stockholm Resilience Centre's planetary boundaries.`],
+ dough:['The doughnut','Your scorecard. The outer ring is nine planetary boundaries, the safe limits for Earth\'s climate, oceans, land, water and chemistry: a wedge growing outward means the world is overshooting that limit. The inner ring is four basics everyone needs: energy, food, health and income. A wedge growing inward means people in the poorer regions are going without. The green ring between them is the safe and just space. Aim to pull every wedge back into it.',`Your choices reach the wedges along a few paths. Cutting CO₂ shrinks Climate and Acidification. Anything that slows warming, CO₂ or methane, also shrinks the warming wedges: ${WARMW}. Clean air helps Health, forests help Land, mini-grids help Energy access, and sea walls soften damage to Food and Income. The rings are connected: Freshwater, Biosphere, Acidification, N and P and Novel entities all feed the Food and Health shortfalls, and if either passes its crisis level, incomes fall fast and so does your budget. Tap any wedge to see what moves it. After Kate Raworth's doughnut and the Stockholm Resilience Centre's planetary boundaries.`],
  cbudget:['Carbon budget','How much more CO₂ the world can release and still have an even chance of keeping warming under a given level. Every tonne emitted spends it, and only removing CO₂ from the air can give some back.','On 1 January 2027 about 87 billion tonnes are left for 1.5 °C: about two years at today\'s 42 billion tonnes a year. For 1.7 °C it\'s about 457, and for 2 °C about 1,007. Source: Indicators of Global Climate Change 2025.'],
  cprice:['Carbon tax','A tax on every tonne of CO₂ that companies and power plants release: $50 a tonne at Moderate, $100 at High. Coal, oil and gas become more expensive, so cleaner options win on price without you having to build them.','Governments return most of what it raises to households and businesses; 8% goes into your budget. Because it\'s charged per tonne, the revenue shrinks as emissions fall: a carbon tax that works earns less every year. It takes about two years to reach full effect as businesses adjust. Many countries already price carbon, through a tax or emissions trading.'],
  support:['Public support','How strongly people back your climate programme, from 0 to 100. Every rule in force uses some each year, and governments pay into your budget according to it: $150bn a year plus $3bn for every point.','It recovers by itself slowly, and rises with finished projects, cleaner air and climate disasters. It falls with wildfires, power-price spikes and protests. If it runs out, your most expensive rule is switched off.'],
- money:['Budget','Public money you can spend this year, in billions of US dollars. It comes from three places: government contributions, which rise and fall with public support ($150bn a year plus $3bn per point); part of the carbon tax revenue, which shrinks as emissions fall; and climate finance agreed at each five-year summit, which grows when world emissions fall.','Research funding is paid at the end of the year. Unspent money carries over, up to $600bn. A global recession can cut a year\'s budget.'],
+ money:['Budget','Public money you can spend this year, in billions of US dollars. It comes from three places: government contributions, which rise and fall with public support ($150bn a year plus $3bn per point) and shrink when a food or health crisis drags incomes down; part of the carbon tax revenue, which shrinks as emissions fall; and climate finance agreed at each five-year summit, which grows when world emissions fall.','Research funding is paid at the end of the year. Unspent money carries over, up to $600bn. A global recession can cut a year\'s budget.'],
  stages:['Technology stages','Prototype, demonstration, early adoption, mature: the readiness stages the International Energy Agency uses. Funding research raises a technology\'s chance of reaching the next stage each year.','No amount of money can skip the minimum years a stage takes. Some projects need a technology at a certain stage before you can build them.'],
  plan:['Where your plan leads','The game runs your world forward to 2050 eight times, keeping today\'s rules, research and projects, building nothing new and skipping surprise events.','Every option on this page shows its own projection, so you can see what it changes before you choose. The numbers are averages of the eight runs.']};
 
@@ -1063,7 +1085,7 @@ const good=(v,lowerIsBetter=true)=>Math.abs(v)<0.005?'':((v<0)===lowerIsBetter?'
 let lastChange=null;
 function noteChange(label,before){const a=plan();lastChange={label,dT:a.T-before.T,dE:a.E35!=null&&before.E35!=null?a.E35-before.E35:a.E50-before.E50,eLab:a.E35!=null?'2035':'2050',y0:before.y15,y1:a.y15,at:Date.now()}}
 function supportNext(st){const up=RULES.reduce((s,R)=>s+R.upkeep[st.rules[R.id].lvl],0);return{up,next:clamp(st.mandate+2-up+(st.rules.air.lvl?1:0),0,100)}}
-function nextInc(st){const sp=supportNext(st).next;return{sp,contrib:S.contrib(sp),tax:S.taxRev(st),finance:st.finance,pen:st.pen,rc:S.researchCost(st)}}
+function nextInc(st){const sp=supportNext(st).next;return{sp,contrib:S.contrib(sp,st),tax:S.taxRev(st),finance:st.finance,pen:st.pen,rc:S.researchCost(st)}}
 function moneyNext(st){const n=nextInc(st);return Math.min(CFG.bankCap,Math.max(0,st.money-n.rc))+n.contrib+n.tax+n.finance-n.pen}
 function planPanel(){const st=G.st;if(st.over){['planR','planB'].forEach(id=>$(id).innerHTML='<p class="note">The run has ended. Start a new game to plan again.</p>');return}
  const p=plan(),gT=G.gh.T,sp=supportNext(st),mn=moneyNext(st);
