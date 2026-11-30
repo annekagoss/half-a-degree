@@ -1,0 +1,47 @@
+# Half a Degree
+
+A pixel-art climate strategy game for people who like serious simulations. Each year you set a few rules, fund technologies and build projects around the world, then watch the Earth respond. You're scored on the doughnut of social and planetary boundaries, not just on temperature. The warming, the carbon budgets and the regional patterns come from real data (NASA GISTEMP v4 and IPCC AR6).
+
+Status: **M0 playable prototype**. It's one self-contained HTML page and needs no build step.
+
+## Play the prototype
+
+Open `prototype/index.html` in a browser. It runs offline.
+
+The yearly turn has three steps:
+
+1. **Budget and rules.** Turn on a carbon price, coal phase-out, efficiency standards, methane rules or clean-air standards. Each rule uses up some public support every year it's in force.
+2. **Research and build.** Fund technologies through the IEA readiness stages and place projects in regions. Every project has physical trade-offs.
+3. **Earth responds.** The climate and the doughnut update, events may ask you to choose, and the next turn opens with a review of what changed compared with doing nothing.
+
+## What's in this repo
+
+| Path | What it is |
+|---|---|
+| `prototype/index.html` | The playable prototype: simulation, pixel globe, doughnut dashboard and generative synth music, all in one file. |
+| `tools/build_pattern.py` | Builds the observed warming series, decade maps and regional pattern from NASA GISTEMP v4. |
+| `tools/build_gwl.py` | Builds the future warming maps from the IPCC AR6 global-warming-level data. |
+| `tools/h5mini.py` | A small pure-Python reader for NetCDF-4/HDF5 and NetCDF-3, so the tools run without netCDF4 installed. |
+| `data/derived/` | The compact data files the game uses. See `data/derived/README.md`. |
+| `data/README.md` | Where the raw source data comes from and how to rebuild `data/derived/`. |
+| `tests/headless-sim.js` | Plays the simulation headlessly and syntax-checks the page. |
+
+## Test
+
+```
+node tests/headless-sim.js prototype/index.html
+```
+
+Expected: with no action, warming ends near 2.06 °C in 2050; with a strong build-out, near 1.72 °C.
+
+## Data and credits
+
+- **Observed warming:** NASA GISTEMP v4 (GISS Surface Temperature Analysis), via NOAA PSL. https://data.giss.nasa.gov/gistemp/
+- **Future warming patterns:** IPCC AR6 WGI data for Figure 4.31 (Fischer, E., 2023, CEDA, doi:10.5285/8fa708d0474d4a3caa5c9f645a89d282) and Figure SPM.5 (Fischer, E. and Hauser, M., CEDA). Licensed CC BY 4.0.
+- **Carbon budgets:** Indicators of Global Climate Change 2025 (Forster et al.).
+- **Doughnut of social and planetary boundaries:** Kate Raworth and Christian Guthier, CC BY-SA 4.0. The game's pixel version is an adaptation under the same licence.
+- **Inspiration:** SimEarth (Maxis, 1990). This game is not affiliated with Maxis or EA, and nothing from SimEarth is used.
+
+## Licence
+
+The code doesn't have a licence yet. The data sources keep their own licences, listed above.

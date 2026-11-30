@@ -1,0 +1,41 @@
+{
+ "what": "CMIP6 multi-model mean annual near-surface temperature change vs 1850-1900 at global warming levels, game grid 360x180",
+ "grid": "rows 89.5N..89.5S, cols 179.5W..179.5E, 1 degree; one map per level in 'levels' order",
+ "encoding": "uint8; °C = byte / 16 - 1",
+ "levels": [
+  1.0,
+  1.5,
+  2.0,
+  3.0,
+  4.0
+ ],
+ "maps": {
+  "1.0": {
+   "global_mean": 1.018,
+   "models": 112,
+   "file": "data/IPCC_summary_for_policymakers_figure_SPM.5/Panel_a2_Simulated_temperature_change_at_1C.nc"
+  },
+  "1.5": {
+   "global_mean": 1.504,
+   "models": 153,
+   "file": "data/IPCC_figure_4.31_chapter_4_2023/Data_shown_in_figure_panel_a.nc"
+  },
+  "2.0": {
+   "global_mean": 2.003,
+   "models": 137,
+   "file": "data/IPCC_figure_4.31_chapter_4_2023/Data_shown_in_figure_panel_b.nc"
+  },
+  "3.0": {
+   "global_mean": 3.008,
+   "models": 90,
+   "file": "data/IPCC_figure_4.31_chapter_4_2023/Data_shown_in_figure_panel_c.nc"
+  },
+  "4.0": {
+   "global_mean": 4.005,
+   "models": 48,
+   "file": "data/IPCC_figure_4.31_chapter_4_2023/Data_shown_in_figure_panel_d.nc"
+  }
+ },
+ "licence": "CC BY 4.0",
+ "citation": "IPCC AR6 WGI data for Figure 4.31 (Fischer, E., 2023, CEDA, doi:10.5285/8fa708d0474d4a3caa5c9f645a89d282) and Figure SPM.5 (Fischer, E.; Hauser, M., CEDA, catalogue 2787230b963942009e452255a3880609)"
+}

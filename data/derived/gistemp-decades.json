@@ -1,0 +1,23 @@
+{
+ "source_file": "air.2x2.1200.mon.anom.comb.nc",
+ "decades": [
+  "1880s",
+  "1890s",
+  "1900s",
+  "1910s",
+  "1920s",
+  "1930s",
+  "1940s",
+  "1950s",
+  "1960s",
+  "1970s",
+  "1980s",
+  "1990s",
+  "2000s",
+  "2010s",
+  "2020s"
+ ],
+ "bytes_per_map": 64800,
+ "encoding": "uint8; 255 = no data; anomaly = byte / 20 - 4",
+ "baseline_offset_removed": -0.235
+}

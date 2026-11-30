@@ -1,0 +1,738 @@
+{
+ "source_file": "air.2x2.1200.mon.anom.comb.nc",
+ "variable": "air",
+ "baseline": "re-based so 1880-1900 averages 0 (close to 1850-1900; see notes)",
+ "notes": "Area-weighted mean over cells with data. Early years cover less of the globe (see coverage).",
+ "series": [
+  {
+   "year": 1880,
+   "anomaly": 0.034,
+   "coverage": 0.827
+  },
+  {
+   "year": 1881,
+   "anomaly": 0.122,
+   "coverage": 0.834
+  },
+  {
+   "year": 1882,
+   "anomaly": 0.096,
+   "coverage": 0.84
+  },
+  {
+   "year": 1883,
+   "anomaly": 0.032,
+   "coverage": 0.84
+  },
+  {
+   "year": 1884,
+   "anomaly": -0.092,
+   "coverage": 0.838
+  },
+  {
+   "year": 1885,
+   "anomaly": -0.124,
+   "coverage": 0.838
+  },
+  {
+   "year": 1886,
+   "anomaly": -0.08,
+   "coverage": 0.853
+  },
+  {
+   "year": 1887,
+   "anomaly": -0.144,
+   "coverage": 0.858
+  },
+  {
+   "year": 1888,
+   "anomaly": 0.042,
+   "coverage": 0.857
+  },
+  {
+   "year": 1889,
+   "anomaly": 0.123,
+   "coverage": 0.858
+  },
+  {
+   "year": 1890,
+   "anomaly": -0.139,
+   "coverage": 0.857
+  },
+  {
+   "year": 1891,
+   "anomaly": 0.003,
+   "coverage": 0.866
+  },
+  {
+   "year": 1892,
+   "anomaly": -0.052,
+   "coverage": 0.863
+  },
+  {
+   "year": 1893,
+   "anomaly": -0.099,
+   "coverage": 0.861
+  },
+  {
+   "year": 1894,
+   "anomaly": -0.086,
+   "coverage": 0.88
+  },
+  {
+   "year": 1895,
+   "anomaly": -0.008,
+   "coverage": 0.872
+  },
+  {
+   "year": 1896,
+   "anomaly": 0.107,
+   "coverage": 0.881
+  },
+  {
+   "year": 1897,
+   "anomaly": 0.116,
+   "coverage": 0.889
+  },
+  {
+   "year": 1898,
+   "anomaly": -0.048,
+   "coverage": 0.893
+  },
+  {
+   "year": 1899,
+   "anomaly": 0.043,
+   "coverage": 0.891
+  },
+  {
+   "year": 1900,
+   "anomaly": 0.154,
+   "coverage": 0.899
+  },
+  {
+   "year": 1901,
+   "anomaly": 0.086,
+   "coverage": 0.902
+  },
+  {
+   "year": 1902,
+   "anomaly": -0.054,
+   "coverage": 0.907
+  },
+  {
+   "year": 1903,
+   "anomaly": -0.143,
+   "coverage": 0.911
+  },
+  {
+   "year": 1904,
+   "anomaly": -0.244,
+   "coverage": 0.915
+  },
+  {
+   "year": 1905,
+   "anomaly": -0.018,
+   "coverage": 0.921
+  },
+  {
+   "year": 1906,
+   "anomaly": 0.013,
+   "coverage": 0.918
+  },
+  {
+   "year": 1907,
+   "anomaly": -0.156,
+   "coverage": 0.922
+  },
+  {
+   "year": 1908,
+   "anomaly": -0.185,
+   "coverage": 0.922
+  },
+  {
+   "year": 1909,
+   "anomaly": -0.249,
+   "coverage": 0.922
+  },
+  {
+   "year": 1910,
+   "anomaly": -0.201,
+   "coverage": 0.922
+  },
+  {
+   "year": 1911,
+   "anomaly": -0.207,
+   "coverage": 0.92
+  },
+  {
+   "year": 1912,
+   "anomaly": -0.137,
+   "coverage": 0.924
+  },
+  {
+   "year": 1913,
+   "anomaly": -0.115,
+   "coverage": 0.927
+  },
+  {
+   "year": 1914,
+   "anomaly": 0.073,
+   "coverage": 0.928
+  },
+  {
+   "year": 1915,
+   "anomaly": 0.096,
+   "coverage": 0.928
+  },
+  {
+   "year": 1916,
+   "anomaly": -0.138,
+   "coverage": 0.928
+  },
+  {
+   "year": 1917,
+   "anomaly": -0.242,
+   "coverage": 0.928
+  },
+  {
+   "year": 1918,
+   "anomaly": -0.076,
+   "coverage": 0.928
+  },
+  {
+   "year": 1919,
+   "anomaly": -0.048,
+   "coverage": 0.927
+  },
+  {
+   "year": 1920,
+   "anomaly": -0.036,
+   "coverage": 0.929
+  },
+  {
+   "year": 1921,
+   "anomaly": 0.049,
+   "coverage": 0.928
+  },
+  {
+   "year": 1922,
+   "anomaly": -0.053,
+   "coverage": 0.929
+  },
+  {
+   "year": 1923,
+   "anomaly": -0.03,
+   "coverage": 0.929
+  },
+  {
+   "year": 1924,
+   "anomaly": -0.027,
+   "coverage": 0.929
+  },
+  {
+   "year": 1925,
+   "anomaly": 0.02,
+   "coverage": 0.929
+  },
+  {
+   "year": 1926,
+   "anomaly": 0.143,
+   "coverage": 0.933
+  },
+  {
+   "year": 1927,
+   "anomaly": 0.024,
+   "coverage": 0.934
+  },
+  {
+   "year": 1928,
+   "anomaly": 0.044,
+   "coverage": 0.934
+  },
+  {
+   "year": 1929,
+   "anomaly": -0.118,
+   "coverage": 0.935
+  },
+  {
+   "year": 1930,
+   "anomaly": 0.09,
+   "coverage": 0.935
+  },
+  {
+   "year": 1931,
+   "anomaly": 0.166,
+   "coverage": 0.941
+  },
+  {
+   "year": 1932,
+   "anomaly": 0.09,
+   "coverage": 0.941
+  },
+  {
+   "year": 1933,
+   "anomaly": -0.045,
+   "coverage": 0.941
+  },
+  {
+   "year": 1934,
+   "anomaly": 0.113,
+   "coverage": 0.935
+  },
+  {
+   "year": 1935,
+   "anomaly": 0.044,
+   "coverage": 0.935
+  },
+  {
+   "year": 1936,
+   "anomaly": 0.102,
+   "coverage": 0.941
+  },
+  {
+   "year": 1937,
+   "anomaly": 0.226,
+   "coverage": 0.94
+  },
+  {
+   "year": 1938,
+   "anomaly": 0.24,
+   "coverage": 0.941
+  },
+  {
+   "year": 1939,
+   "anomaly": 0.217,
+   "coverage": 0.941
+  },
+  {
+   "year": 1940,
+   "anomaly": 0.377,
+   "coverage": 0.941
+  },
+  {
+   "year": 1941,
+   "anomaly": 0.435,
+   "coverage": 0.942
+  },
+  {
+   "year": 1942,
+   "anomaly": 0.307,
+   "coverage": 0.941
+  },
+  {
+   "year": 1943,
+   "anomaly": 0.323,
+   "coverage": 0.937
+  },
+  {
+   "year": 1944,
+   "anomaly": 0.444,
+   "coverage": 0.939
+  },
+  {
+   "year": 1945,
+   "anomaly": 0.331,
+   "coverage": 0.939
+  },
+  {
+   "year": 1946,
+   "anomaly": 0.174,
+   "coverage": 0.945
+  },
+  {
+   "year": 1947,
+   "anomaly": 0.222,
+   "coverage": 0.946
+  },
+  {
+   "year": 1948,
+   "anomaly": 0.136,
+   "coverage": 0.947
+  },
+  {
+   "year": 1949,
+   "anomaly": 0.127,
+   "coverage": 0.946
+  },
+  {
+   "year": 1950,
+   "anomaly": 0.058,
+   "coverage": 0.951
+  },
+  {
+   "year": 1951,
+   "anomaly": 0.174,
+   "coverage": 0.953
+  },
+  {
+   "year": 1952,
+   "anomaly": 0.257,
+   "coverage": 0.946
+  },
+  {
+   "year": 1953,
+   "anomaly": 0.336,
+   "coverage": 0.946
+  },
+  {
+   "year": 1954,
+   "anomaly": 0.108,
+   "coverage": 0.954
+  },
+  {
+   "year": 1955,
+   "anomaly": 0.102,
+   "coverage": 0.96
+  },
+  {
+   "year": 1956,
+   "anomaly": 0.048,
+   "coverage": 0.975
+  },
+  {
+   "year": 1957,
+   "anomaly": 0.288,
+   "coverage": 0.992
+  },
+  {
+   "year": 1958,
+   "anomaly": 0.292,
+   "coverage": 0.99
+  },
+  {
+   "year": 1959,
+   "anomaly": 0.26,
+   "coverage": 0.992
+  },
+  {
+   "year": 1960,
+   "anomaly": 0.204,
+   "coverage": 0.992
+  },
+  {
+   "year": 1961,
+   "anomaly": 0.292,
+   "coverage": 0.992
+  },
+  {
+   "year": 1962,
+   "anomaly": 0.266,
+   "coverage": 0.99
+  },
+  {
+   "year": 1963,
+   "anomaly": 0.292,
+   "coverage": 0.992
+  },
+  {
+   "year": 1964,
+   "anomaly": 0.034,
+   "coverage": 0.992
+  },
+  {
+   "year": 1965,
+   "anomaly": 0.122,
+   "coverage": 0.992
+  },
+  {
+   "year": 1966,
+   "anomaly": 0.174,
+   "coverage": 0.992
+  },
+  {
+   "year": 1967,
+   "anomaly": 0.215,
+   "coverage": 0.992
+  },
+  {
+   "year": 1968,
+   "anomaly": 0.154,
+   "coverage": 0.992
+  },
+  {
+   "year": 1969,
+   "anomaly": 0.282,
+   "coverage": 0.992
+  },
+  {
+   "year": 1970,
+   "anomaly": 0.26,
+   "coverage": 0.989
+  },
+  {
+   "year": 1971,
+   "anomaly": 0.149,
+   "coverage": 0.989
+  },
+  {
+   "year": 1972,
+   "anomaly": 0.238,
+   "coverage": 0.989
+  },
+  {
+   "year": 1973,
+   "anomaly": 0.392,
+   "coverage": 0.989
+  },
+  {
+   "year": 1974,
+   "anomaly": 0.168,
+   "coverage": 0.989
+  },
+  {
+   "year": 1975,
+   "anomaly": 0.213,
+   "coverage": 0.989
+  },
+  {
+   "year": 1976,
+   "anomaly": 0.124,
+   "coverage": 0.99
+  },
+  {
+   "year": 1977,
+   "anomaly": 0.41,
+   "coverage": 0.99
+  },
+  {
+   "year": 1978,
+   "anomaly": 0.296,
+   "coverage": 0.989
+  },
+  {
+   "year": 1979,
+   "anomaly": 0.393,
+   "coverage": 0.99
+  },
+  {
+   "year": 1980,
+   "anomaly": 0.49,
+   "coverage": 0.989
+  },
+  {
+   "year": 1981,
+   "anomaly": 0.56,
+   "coverage": 0.989
+  },
+  {
+   "year": 1982,
+   "anomaly": 0.362,
+   "coverage": 0.989
+  },
+  {
+   "year": 1983,
+   "anomaly": 0.547,
+   "coverage": 0.989
+  },
+  {
+   "year": 1984,
+   "anomaly": 0.384,
+   "coverage": 0.99
+  },
+  {
+   "year": 1985,
+   "anomaly": 0.348,
+   "coverage": 0.989
+  },
+  {
+   "year": 1986,
+   "anomaly": 0.418,
+   "coverage": 0.99
+  },
+  {
+   "year": 1987,
+   "anomaly": 0.549,
+   "coverage": 0.99
+  },
+  {
+   "year": 1988,
+   "anomaly": 0.623,
+   "coverage": 0.99
+  },
+  {
+   "year": 1989,
+   "anomaly": 0.507,
+   "coverage": 0.99
+  },
+  {
+   "year": 1990,
+   "anomaly": 0.681,
+   "coverage": 0.99
+  },
+  {
+   "year": 1991,
+   "anomaly": 0.645,
+   "coverage": 0.99
+  },
+  {
+   "year": 1992,
+   "anomaly": 0.447,
+   "coverage": 0.99
+  },
+  {
+   "year": 1993,
+   "anomaly": 0.457,
+   "coverage": 0.99
+  },
+  {
+   "year": 1994,
+   "anomaly": 0.548,
+   "coverage": 0.991
+  },
+  {
+   "year": 1995,
+   "anomaly": 0.678,
+   "coverage": 0.992
+  },
+  {
+   "year": 1996,
+   "anomaly": 0.581,
+   "coverage": 0.991
+  },
+  {
+   "year": 1997,
+   "anomaly": 0.696,
+   "coverage": 0.992
+  },
+  {
+   "year": 1998,
+   "anomaly": 0.844,
+   "coverage": 0.992
+  },
+  {
+   "year": 1999,
+   "anomaly": 0.613,
+   "coverage": 0.992
+  },
+  {
+   "year": 2000,
+   "anomaly": 0.634,
+   "coverage": 0.992
+  },
+  {
+   "year": 2001,
+   "anomaly": 0.771,
+   "coverage": 0.992
+  },
+  {
+   "year": 2002,
+   "anomaly": 0.869,
+   "coverage": 0.991
+  },
+  {
+   "year": 2003,
+   "anomaly": 0.857,
+   "coverage": 0.991
+  },
+  {
+   "year": 2004,
+   "anomaly": 0.772,
+   "coverage": 0.992
+  },
+  {
+   "year": 2005,
+   "anomaly": 0.919,
+   "coverage": 0.992
+  },
+  {
+   "year": 2006,
+   "anomaly": 0.88,
+   "coverage": 0.992
+  },
+  {
+   "year": 2007,
+   "anomaly": 0.91,
+   "coverage": 0.992
+  },
+  {
+   "year": 2008,
+   "anomaly": 0.777,
+   "coverage": 0.992
+  },
+  {
+   "year": 2009,
+   "anomaly": 0.901,
+   "coverage": 0.992
+  },
+  {
+   "year": 2010,
+   "anomaly": 0.965,
+   "coverage": 0.992
+  },
+  {
+   "year": 2011,
+   "anomaly": 0.848,
+   "coverage": 0.992
+  },
+  {
+   "year": 2012,
+   "anomaly": 0.879,
+   "coverage": 0.992
+  },
+  {
+   "year": 2013,
+   "anomaly": 0.917,
+   "coverage": 0.992
+  },
+  {
+   "year": 2014,
+   "anomaly": 0.981,
+   "coverage": 0.992
+  },
+  {
+   "year": 2015,
+   "anomaly": 1.127,
+   "coverage": 0.992
+  },
+  {
+   "year": 2016,
+   "anomaly": 1.258,
+   "coverage": 0.992
+  },
+  {
+   "year": 2017,
+   "anomaly": 1.151,
+   "coverage": 0.992
+  },
+  {
+   "year": 2018,
+   "anomaly": 1.089,
+   "coverage": 0.992
+  },
+  {
+   "year": 2019,
+   "anomaly": 1.217,
+   "coverage": 0.992
+  },
+  {
+   "year": 2020,
+   "anomaly": 1.245,
+   "coverage": 0.992
+  },
+  {
+   "year": 2021,
+   "anomaly": 1.089,
+   "coverage": 0.992
+  },
+  {
+   "year": 2022,
+   "anomaly": 1.136,
+   "coverage": 0.992
+  },
+  {
+   "year": 2023,
+   "anomaly": 1.411,
+   "coverage": 0.992
+  },
+  {
+   "year": 2024,
+   "anomaly": 1.523,
+   "coverage": 0.992
+  },
+  {
+   "year": 2025,
+   "anomaly": 1.435,
+   "coverage": 0.992
+  }
+ ]
+}

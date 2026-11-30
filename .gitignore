@@ -1,0 +1,8 @@
+.DS_Store
+__pycache__/
+*.pyc
+node_modules/
+
+# Raw source data: large and re-downloadable. See data/README.md.
+data/*.nc
+data/IPCC_*/
