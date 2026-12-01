@@ -12,7 +12,7 @@ The yearly turn has three steps:
 
 1. **Budget and rules.** Turn on a carbon tax, coal phase-out, efficiency standards, methane rules, clean-air standards, fertiliser rules or a chemical safety law. Each rule uses up some public support every year it's in force. Your budget comes from government contributions that rise and fall with public support, part of the carbon tax revenue (which shrinks as emissions fall), and climate finance agreed at five-yearly summits.
 2. **Research and build.** Fund technologies through the IEA readiness stages and place projects in regions. Every project has physical trade-offs.
-3. **Earth responds.** The climate and the doughnut update, events may ask you to choose, and the next turn opens with a review of what changed compared with doing nothing. The doughnut's rings are linked: freshwater, biosphere, acidification, nitrogen and phosphorus, and novel entities feed the food and health shortfalls, and a food or health crisis makes incomes, and so your budget, fall fast.
+3. **Earth responds.** The climate and the doughnut update, events may ask you to choose, and the next turn opens with a review of what changed compared with doing nothing. The doughnut's rings are linked: freshwater, biosphere, acidification, nitrogen and phosphorus, and novel entities feed the food and health shortfalls, energy access lifts incomes, a food or health crisis makes them fall fast, and incomes set how much governments pay into your budget.
 
 ## What's in this repo
 
