@@ -110,10 +110,11 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #pop .wl{margin:0 0 6px;padding-left:16px;font-size:13px;color:var(--muted)}#pop .wl b{color:var(--ink);font-weight:600}#pop .wl li{margin:2px 0}
 .wdg{font-size:12px;color:var(--muted);margin:4px 0}.wdg b{color:var(--ink);font-weight:600}
 .wchip{display:inline;background:none;border:0;padding:0;min-height:0;font:inherit;color:var(--safe);text-decoration:underline dotted;cursor:pointer}
-.dtab{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
-.dtab th,.dtab td{padding:2px 0;border-bottom:1px dotted var(--edge);text-align:right;white-space:nowrap}
+.dtab{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.dtab th,.dtab td{padding:2px 0;border-bottom:1px dotted var(--edge);text-align:right}.dtab td{white-space:nowrap}
 .dtab th[scope=row],.dtab thead th:first-child{text-align:left}
-.dtab thead th{font-size:11px;color:var(--muted);font-weight:600;padding-top:8px}.dtab td{padding-left:8px}.dtab td:last-child{color:var(--muted)}
+.dtab thead th{font-size:11px;color:var(--muted);font-weight:600;padding-top:8px}.dtab td{padding-left:5px}.dtab td:last-child{color:var(--muted)}
+.dtab td.df{font-weight:700}.dtab .grp th{padding:0;border:0;font-size:11px;color:var(--muted);font-weight:600;text-align:center}.dtab th[scope=colgroup]{border-bottom:1px solid var(--edge)}
 .dtab .crt{font-size:11px;color:#ffd166;font-weight:600}
 .dtab .wn{background:none;border:0;padding:0;min-height:0;font:inherit;color:var(--ink);cursor:pointer;text-align:left}.dtab .wn:hover{color:var(--acc);text-decoration:underline dotted}
 .info.wq{margin-left:8px;padding:0 10px;vertical-align:0}
@@ -916,14 +917,18 @@ function instBody(id){const st=G.st,last=st.hist[st.hist.length-1];
   const bl=[];for(let i=0;i<Math.max(total,vre);i++)bl.push(`<i class="${i<vre?(i<total?'u':'o'):''}"></i>`);for(let i=0;i<coal;i++)bl.push('<i class="c"></i>');
   return`<div class="gr"><b>${R.name}</b><div class="blocks" role="img" aria-label="${vre} of ${total} grid slots used, ${coal*100} GW of coal left">${bl.join('')}</div><small>Wind and solar: ${vre} of ${total} slots${vre>total?' (some output wasted)':''} · coal left: ${coal*100} GW · firm clean plants: ${firm}</small></div>`}).join('')+`<p class="cap"><span><i class="sw" style="background:#4cc9f0"></i>Slot in use</span><span><i class="sw" style="border:1px solid #2c3a5c"></i>Free slot</span><span><i class="sw" style="background:#ff6b5b"></i>Over capacity</span><span><i class="sw" style="background:#59606e"></i>100 GW of coal</span></p>`;
  if(id==='tech')return`<ul class="techl">${TECHS.map(T=>{const t=st.tech[T.id];return`<li><span>${T.name}${t.funded?' <span class="s">· funded</span>':''}</span><span class="pills" role="img" aria-label="${STAGES[t.stage]}">${STAGES.map((_,i)=>`<span class="${i<=t.stage?'f':''}"></span>`).join('')}</span><small>${STAGES[t.stage]}</small></li>`}).join('')}</ul>`;
- if(id==='dough'){const D=S.doughnut(st),GD=ghostD(st.year),ov=v=>v>0?'+'+Math.round(v*100)+'%':'safe',
-  row=(k,n,v,g,f,bad,cr)=>`<tr><th scope="row"><button class="wn" data-info="${k}">${n}</button>${cr?' <span class="crt">crisis</span>':''}</th><td class="${bad?'o':'s'}">${f(v)}</td><td>${GD?f(g):'–'}</td></tr>`;
-  return`<p class="cap" style="margin-top:0">Tap a name to see what it measures and what moves it. <button class="info" data-info="dough" aria-label="What is the doughnut?">?</button></p>
-  <table class="dtab"><thead><tr><th scope="col">Planetary boundary</th><th scope="col">Now</th><th scope="col">No action</th></tr></thead><tbody>
-  ${D.outer.map(([n,v],i)=>row('w:o'+i,n,v,GD&&GD.outer[i][1],ov,v>0)).join('')}</tbody>
-  <thead><tr><th scope="col">Have enough</th><th scope="col">Now</th><th scope="col">No action</th></tr></thead><tbody>
-  ${D.inner.map(([n,v],i)=>row('w:i'+i,n,v,GD&&GD.inner[i][1],x=>pct(1-x),v>0.05,(i===1&&v>CFG.foodCrisis)||(i===2&&v>CFG.healthCrisis))).join('')}</tbody></table>
-  <p class="cap">Over: how far past its safe limit (the dotted ring is 100% over). Have enough: share of people in the poorer regions with enough of each; the wedge is the rest. Food below ${100-Math.round(CFG.foodCrisis*100)}% or Health below ${100-Math.round(CFG.healthCrisis*100)}% is a crisis (yellow line): incomes fall fast, and so does your budget. Dotted outlines on the doughnut show the no-action world.</p>`}
+ if(id==='dough'){const D=S.doughnut(st),ov=v=>v>0?'+'+Math.round(v*100)+'%':'safe',ok=x=>pct(1-x),
+  // Compare where your plan and doing nothing lead by 2050 (at the end of the game: what happened vs no action)
+  fin=st.over,pl=fin?{outer:D.outer.map(x=>x[1]),inner:D.inner.map(x=>x[1])}:plan().D,gd=G.gh.dh[G.gh.dh.length-1].D,na=fin?{outer:gd.outer.map(x=>x[1]),inner:gd.inner.map(x=>x[1])}:noAct().D;
+  const cell=(f,v,bad,other)=>`<td class="${bad?'o':'s'}">${f(v)}</td>`,
+  row=(k,n,v,p,q,f,bad,pb,cr)=>{const diff=f(p)!==f(q);return`<tr><th scope="row"><button class="wn" data-info="${k}">${n}</button>${cr?' <span class="crt">crisis</span>':''}</th>${fin?'':`<td class="${bad?'o':'s'}">${f(v)}</td>`}<td class="${pb?'o':'s'}${diff?' df':''}">${f(p)}</td><td>${f(q)}</td></tr>`};
+  const head=t=>`<thead><tr><th scope="col">${t}</th>${fin?'':'<th scope="col">Now</th>'}<th scope="col">${fin?'You':'Plan'}</th><th scope="col">${fin?'No action':'No action'}</th></tr></thead>`;
+  return`<p class="cap" style="margin-top:0">${fin?'Where the world ended up in 2050, compared with doing nothing.':'Now, and where your plan and doing nothing lead by 2050.'} Tap a name to see what it measures and what moves it. <button class="info" data-info="dough" aria-label="What is the doughnut?">?</button></p>
+  <table class="dtab">${fin?'':`<thead class="grp"><tr><th></th><th></th><th scope="colgroup" colspan="2">In 2050</th></tr></thead>`}${head('Boundary')}<tbody>
+  ${D.outer.map(([n,v],i)=>row('w:o'+i,n,v,pl.outer[i],na.outer[i],ov,v>0,pl.outer[i]>0)).join('')}</tbody>
+  ${head('Have enough')}<tbody>
+  ${D.inner.map(([n,v],i)=>row('w:i'+i,n,v,pl.inner[i],na.inner[i],ok,v>0.05,pl.inner[i]>0.05,(i===1&&v>CFG.foodCrisis)||(i===2&&v>CFG.healthCrisis))).join('')}</tbody></table>
+  <p class="cap">Over: how far past its safe limit (the dotted ring is 100% over). Have enough: share of people in the poorer regions with enough of each; the wedge is the rest. Bold 2050 values are where your plan beats or trails doing nothing. Food below ${100-Math.round(CFG.foodCrisis*100)}% or Health below ${100-Math.round(CFG.healthCrisis*100)}% is a crisis (yellow line): incomes fall fast, and so does your budget.</p>`}
  return''}
 function instruments(){if(!G)return;
  ['L','R'].forEach(sd=>{$('edge'+sd).innerHTML=SIDES[sd].map(id=>{const on=EXP.has(id);return`<section class="inst${on?' open':''}" aria-label="${INST[id]}"><header><button class="ih" data-inst="${id}" aria-expanded="${on}" aria-controls="ib-${id}"><span class="chev" aria-hidden="true"></span><h3>${INST[id]}</h3><span class="iv">${instSum(id)}</span></button>${on&&(id==='temp'||id==='emis')?`<button class="vb" data-view aria-label="Show ${view==='long'?'2027 to 2050':'1950 to 2050'}">${view==='long'?'2027–2050':'1950–2050'}</button>`:''}</header><div class="ib${id===justOpened?' fadein':''}" id="ib-${id}"${on?'':' hidden'}>${on?instBody(id):''}</div></section>`}).join('')});
