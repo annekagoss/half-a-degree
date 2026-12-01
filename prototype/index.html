@@ -27,8 +27,18 @@ h3{font-size:16px;font-weight:600}
 .band{padding:20px max(4vw,16px)}
 .top{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:end;justify-content:space-between;border-bottom:1px solid var(--edge);background:linear-gradient(#0a1020,var(--bg))}
 .sub{color:var(--muted);margin:6px 0 0;font-size:14px}
-html{scroll-padding-top:110px}@media(max-width:600px){html{scroll-padding-top:70px}}
-.statbar{position:sticky;top:0;z-index:15;padding:10px max(4vw,16px);background:#0a1020ee;backdrop-filter:blur(6px);border-bottom:1px solid var(--edge)}
+html{scroll-padding-top:calc(var(--hh,160px) + 8px)}
+.sticky{position:sticky;top:0;z-index:15;background:#0a1020f2;backdrop-filter:blur(6px);border-bottom:1px solid var(--edge)}
+.statbar{padding:10px max(4vw,16px) 6px}
+.tabs .sh{display:none}
+.sticky .tabs{display:flex;flex-wrap:nowrap;gap:8px;padding:0 max(4vw,16px) 8px;align-items:center;overflow-x:auto;scrollbar-width:none}.sticky .tabs::-webkit-scrollbar{display:none}
+.sticky .tabs button{white-space:nowrap;flex:none}
+.howbtn{margin-left:auto;background:none;border:1px solid var(--edge)}.howbtn[aria-expanded=true]{border-color:var(--acc);color:var(--acc)}
+.planline{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;font-size:14px;padding:7px max(4vw,16px);border-top:1px solid var(--edge);background:#0d1424}
+.planline i{font-style:normal;color:var(--muted);font-size:12px}.planline .pl-t{font-weight:600}
+.planline .pl-chg.flash{animation:spulse 1.2s ease-out}
+.sticky .howto{position:absolute;left:max(4vw,16px);right:max(4vw,16px);top:calc(100% + 6px);max-height:calc(100vh - var(--hh,160px) - 24px);overflow:auto;box-shadow:0 16px 40px #000c;z-index:30}
+.howto .goal{margin:0 0 6px}
 .stats{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:end}
 .stat .sub{display:block;font-size:12px;color:var(--muted);white-space:nowrap;min-height:16px}
 .stat small .spent{color:var(--over);font-weight:600}.stats .sh{display:none}
@@ -38,7 +48,8 @@ html{scroll-padding-top:110px}@media(max-width:600px){html{scroll-padding-top:70
 @keyframes dfade{0%,60%{opacity:1}100%{opacity:0}}
 #endyear{margin-left:auto}
 @media (prefers-reduced-motion:reduce){.stat.pulse .big,.dchip{animation:none}}
-@media(max-width:600px){.statbar{padding:6px 12px}.stats{gap:4px 16px;flex-wrap:nowrap;align-items:center}.stat.yr,.stat.warm{display:none}.stat .big{font-size:17px}.stat small{font-size:11px;white-space:nowrap}.stat small .info,.stat .sub,.dchip,.stats .lg{display:none}.stats .sh{display:inline}#endyear{padding:6px 12px;font-size:14px;min-height:40px;white-space:nowrap}}
+@media(max-width:380px){.stats{gap:4px 10px!important}.stat .big{font-size:15px!important}#endyear{padding:6px 8px!important;font-size:13px!important}.sticky .tabs button{padding:4px 6px!important;font-size:12.5px!important}.sticky .tabs{gap:4px!important}}
+@media(max-width:600px){.statbar{padding:6px 12px 4px}.sticky .tabs{padding:0 10px 6px;gap:5px}.sticky .tabs button{min-height:36px;padding:4px 8px;font-size:13px}.tabs .lg{display:none}.tabs .sh{display:inline}.planline{font-size:12.5px;gap:2px 12px;padding:5px 12px}.planline .pl-t{flex-basis:100%}.planline .pl-chg{display:none}.sticky .howto{left:8px;right:8px}.stats{gap:4px 16px;flex-wrap:nowrap;align-items:center}.stat.yr,.stat.warm{display:none}.stat .big{font-size:17px}.stat small{font-size:11px;white-space:nowrap}.stat small .info,.stat .sub,.dchip,.stats .lg{display:none}.stats .sh{display:inline}#endyear{padding:6px 12px;font-size:14px;min-height:40px;white-space:nowrap}}
 .stat .big{font-size:clamp(20px,2.4vw,28px);white-space:nowrap}
 .stat small{display:block;color:var(--muted);font-size:13px}
 .warm .big{color:var(--warn)}
@@ -49,10 +60,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .rb small{display:block;font-size:11px;font-weight:400;color:var(--muted);line-height:1.2}
 .primary,.on{background:var(--acc);color:#04121a;border-color:var(--acc);font-weight:600}
 [hidden]{display:none!important}
-.howto summary{cursor:pointer;font-size:15px}
 .howto ol{margin:10px 0;padding-left:20px;font-size:14px}
 .howto li{margin-bottom:6px}
-.tabs{display:flex;flex-wrap:wrap;gap:8px;padding-top:14px;padding-bottom:0}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
 [role=tab][aria-selected=true]{background:var(--acc);color:#04121a;border-color:var(--acc);font-weight:600}
 .grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px}
 .grid2,.cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
@@ -133,13 +143,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .wleg button{display:flex;justify-content:space-between;gap:8px;border:0;border-bottom:1px dotted var(--edge);border-radius:0;background:none;padding:2px 0;min-height:0;font:inherit;color:inherit;text-align:left;cursor:pointer}.wleg button:hover span{color:var(--acc)}
 #pop h3{margin-bottom:6px}#pop p{margin:0 0 6px;color:var(--ink)}#pop small{color:var(--muted)}
 .plan h2{font-size:18px;margin-bottom:8px}
-.plan{position:sticky;top:var(--sbh,96px);z-index:14;background:var(--panel)}
-.plan .pmini{display:none;flex-wrap:wrap;gap:4px 18px;align-items:baseline;font-size:14px}
-.plan .pmini i{font-style:normal;color:var(--muted);font-size:12px}
-.plan.stuck{padding:8px 14px;border-radius:0 0 12px 12px;box-shadow:0 8px 18px #000a}
-.plan.stuck .pfull{display:none}.plan.stuck .pmini{display:flex}
-.plansent{height:1px;margin-bottom:-1px}
-@media(max-width:600px){.plan .pmini{gap:2px 12px;font-size:13px}.plan .pmini>b{flex-basis:100%}}
+
 .planrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .planrow div{display:flex;flex-direction:column}.planrow small{color:var(--muted);font-size:12px}.planrow b{font-size:22px;font-variant-numeric:tabular-nums}.planrow span{font-size:12px;color:var(--muted)}
 .chg{margin:10px 0 0;padding:8px 10px;border-radius:8px;background:#0f1a30;font-size:14px}
@@ -234,14 +238,18 @@ textarea{width:100%;min-height:180px;background:#0a1020;color:var(--ink);border:
   </div>
   <div class="topr"><button id="sound" aria-pressed="false">♪ Sound off</button></div>
 </section>
-<div class="statbar" id="statbar"><div class="stats" id="stats"></div></div>
-
-<section class="band" id="eventband" hidden><div class="panel event" id="event"></div></section>
-<section class="band" id="endband" hidden><div class="panel end" id="end"></div></section>
-
-<section class="band" style="padding-bottom:0">
-  <details class="panel howto" open>
-    <summary><b>How to play</b> · goal: by 2050, beat the dashed no-action line and shrink the red on the doughnut</summary>
+<header class="sticky" id="sticky">
+  <div class="statbar" id="statbar"><div class="stats" id="stats"></div></div>
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button role="tab" id="t-planet" aria-selected="true">Dashboard</button>
+    <button role="tab" id="t-rules" aria-selected="false"><span class="lg">1 · Budget and rules</span><span class="sh">1 · Rules</span></button>
+    <button role="tab" id="t-build" aria-selected="false"><span class="lg">2 · Research and build</span><span class="sh">2 · Build</span></button>
+    <button role="tab" id="t-regions" aria-selected="false">Regions</button>
+    <button class="howbtn" id="howbtn" aria-expanded="false" aria-controls="howto"><span class="lg">How to play</span><span class="sh">Help</span></button>
+  </nav>
+  <div class="planline" id="planline" aria-live="polite" hidden></div>
+  <div class="panel howto" id="howto" hidden>
+    <p class="goal"><b>Goal:</b> by 2050, beat the dashed no-action line and shrink the red on the doughnut</p>
     <ol>
       <li><b>1 · Budget and rules:</b> switch rules on or off. Each uses up some public support every year it's in force. Governments pay into your budget according to public support, so rules cost money as well as support; a carbon tax adds revenue that shrinks as emissions fall. Every option shows where it would take your world by 2050 before you pick it.</li>
       <li><b>2 · Research and build:</b> fund technologies ($30bn a year each, paid up front) to speed them through their stages, and spend your budget on projects in the regions. Read each card's catch: upfront emissions, grid slots, fire risk, reservoir methane.</li>
@@ -249,15 +257,11 @@ textarea{width:100%;min-height:180px;background:#0a1020;color:var(--ink);border:
       <li><b>Read the dashboard:</b> the Earth spins inside the doughnut. Coral wedges outside the green ring are planetary boundaries you're overshooting; coral wedges inside it are people falling short. Tap any wedge to see what it measures and which rules, projects and research move it; every option also shows which wedges it changes by 2050. The rings are linked: damage to the planet feeds hunger and illness, electricity lifts incomes, a food or health crisis (past the yellow line) drags them down, and incomes set your budget. The instrument panels on either side start folded: tap a panel's title to open it, and tap again to fold it away.</li>
     </ol>
     <p class="note">A good first turn: methane rules on and a moderate carbon tax, then build solar in the Petro Bloc, protect standing forest in the Rising Giant, and methane capture in the Petro Bloc.</p>
-  </details>
-</section>
+    </div>
+</header>
 
-<nav class="band tabs" role="tablist" aria-label="Views">
-  <button role="tab" id="t-planet" aria-selected="true">Dashboard</button>
-  <button role="tab" id="t-rules" aria-selected="false">1 · Budget and rules</button>
-  <button role="tab" id="t-build" aria-selected="false">2 · Research and build</button>
-  <button role="tab" id="t-regions" aria-selected="false">Regions</button>
-</nav>
+<section class="band" id="eventband" hidden><div class="panel event" id="event"></div></section>
+<section class="band" id="endband" hidden><div class="panel end" id="end"></div></section>
 
 <section class="band" id="v-planet">
   <section class="panel review" id="review" hidden aria-live="polite"></section>
@@ -296,7 +300,6 @@ textarea{width:100%;min-height:180px;background:#0a1020;color:var(--ink);border:
 <div id="pop" role="dialog" aria-modal="false" hidden></div>
 
 <section class="band" id="v-rules" hidden>
-  <div class="plansent" aria-hidden="true"></div><div class="panel plan" id="planR" aria-live="polite"></div>
   <div class="grid" style="margin-top:16px">
     <div class="panel"><h2>Budget <button class="info" data-info="money" aria-label="What is the budget?">?</button></h2><div id="budget"></div></div>
     <div class="panel"><h2>Public support <button class="info" data-info="support" aria-label="What is public support?">?</button></h2><div id="mandate"></div></div>
@@ -306,7 +309,6 @@ textarea{width:100%;min-height:180px;background:#0a1020;color:var(--ink);border:
 </section>
 
 <section class="band" id="v-build" hidden>
-  <div class="plansent" aria-hidden="true"></div><div class="panel plan" id="planB" aria-live="polite"></div>
   <h2 style="margin-top:20px">Research <button class="info" data-info="stages" aria-label="What are the technology stages?">?</button></h2>
   <p class="note">Funding raises a technology's yearly chance of reaching its next stage. It can't skip the minimum years a stage takes.</p>
   <div class="cards" id="research"></div>
@@ -862,7 +864,7 @@ function posLabels(){const c=$('centre'),cw=c.offsetWidth,ch=c.offsetHeight;docu
  let l,t;if(el.classList.contains('in')){l=x-w/2;t=y-h/2}else if(sn>0.3){l=x;t=y-h/2}else if(sn<-0.3){l=x-w;t=y-h/2}else{l=x-w/2;t=cs>0?y-h:y}
  el.style.left=Math.max(2,Math.min(cw-w-2,l))+'px';el.style.top=Math.max(0,Math.min(ch-h,t))+'px'})}
 function fitCentre(){const st=$('stage'),W=st.clientWidth,narrow=W<1000-64;padX=narrow?(W<480?58:76):92;$('centre').classList.toggle('tight',W<480);padY=narrow?22:30;
- const avail=(narrow?W:W-2*250-32)-2*padX,f=avail/DN;dScale=f>=2?Math.min(3,Math.floor(f)):Math.max(1,f);
+ const avail=(narrow?W:W-2*250-32)-2*padX,f=avail/DN;dScale=f>=2?Math.min(3,Math.floor(f)):Math.max(0.8,f);
  const c=$('centre'),cv=$('globe'),px=DN*dScale;c.style.width=px+2*padX+'px';c.style.height=px+2*padY+'px';cv.style.width=cv.style.height=px+'px';cv.style.left=padX+'px';cv.style.top=padY+'px';
  document.querySelectorAll('#dlabels .dl').forEach(el=>el.style.fontSize=(W<480?10:dScale<1.6?11:12)+'px');posLabels()}
 function fitLogo(){const lc=$('logo'),info=GFX.drawLogo(lc,logoLon,mini,G?G.st.T:1.42),avail=Math.min(window.innerWidth-40,620),ls=Math.max(2,Math.min(5,Math.floor(avail/info.w)));lc.style.width=info.w*ls+'px';lc.style.height=info.h*ls+'px'}
@@ -1093,7 +1095,8 @@ function bigChart(id,key){const s=$(id);if(!s||!G)return;const W=s.clientWidth,H
  s.innerHTML=o.join('');
  hoverX(s,x0,ml,mr,mt,H-mb,yr=>{const h=at(hist,yr),m=at(me,yr),p=yr>cur.year?at(pl,yr):null,g=at(gh,yr);if(!h&&!m&&!p&&!g)return'';
   return(h?row('Observed',h[key].toFixed(dec)+u):'')+(m?row('Your world',m[key].toFixed(dec)+u):'')+(p?row('Your plan',p[key].toFixed(dec)+u):'')+(g?row('No action',g[key].toFixed(dec)+u):'')+((m||p)&&g?row('Difference',sgn((m||p)[key]-g[key],dec)+u):'')})}
-function showTab(t){['planet','rules','build','regions'].forEach(k=>{$('t-'+k).setAttribute('aria-selected',k===t);$('v-'+k).hidden=k!==t});if(t==='planet'){fitCanvases();charts()}if(t==='rules'||t==='build')render()}
+function showTab(t){['planet','rules','build','regions'].forEach(k=>{$('t-'+k).setAttribute('aria-selected',k===t);$('v-'+k).hidden=k!==t});if(t==='planet'){fitCanvases();charts()}if(t==='rules'||t==='build')render();else planPanel();
+ const v=$('v-'+t),hh=$('sticky').offsetHeight,top=v.getBoundingClientRect().top;if(top<hh)window.scrollTo({top:scrollY+top-hh})}
 let REV=null;
 function snap(st){return{year:st.year,T:st.T,E:st.E,D:S.doughnut(st),plan:st.over?{T:st.T,traj:[]}:plan(),cur:st.hist[st.hist.length-1]}}
 const lerpD=(a,b,p)=>({outer:a.outer.map(([n,v],i)=>[n,v+(b.outer[i][1]-v)*p]),inner:a.inner.map(([n,v],i)=>[n,v+(b.inner[i][1]-v)*p])});
@@ -1132,29 +1135,26 @@ function noteChange(label,before){const a=plan();lastChange={label,dT:a.T-before
 function supportNext(st){const up=RULES.reduce((s,R)=>s+R.upkeep[st.rules[R.id].lvl],0);return{up,next:clamp(st.mandate+2-up+(st.rules.air.lvl?1:0),0,100)}}
 function nextInc(st){const sp=supportNext(st).next;return{sp,contrib:S.contrib(sp,st),tax:S.taxRev(st),finance:st.finance,pen:st.pen,rc:S.researchCost(st)}}
 function moneyNext(st){const n=nextInc(st);return Math.max(0,Math.min(CFG.bankCap,st.money)+n.contrib+n.tax+n.finance-n.pen-n.rc)}
-function planPanel(){const st=G.st;if(st.over){['planR','planB'].forEach(id=>$(id).innerHTML='<p class="note">The run has ended. Start a new game to plan again.</p>');return}
- const p=plan(),gT=noAct().T,sp=supportNext(st),mn=moneyNext(st);
- const y15=st.cum>=CFG.cb0?'already spent':p.y15?String(p.y15):'not before 2050';
- let chg='';if(lastChange){const c=lastChange,fresh=Date.now()-c.at<1500;
-  chg=`<p class="chg ${fresh?'flash':''}"><b>${c.label}</b> → by 2050: <span class="${good(c.dT)}">${sgn(c.dT)} °C</span> · net emissions in ${c.eLab}: <span class="${good(c.dE)}">${sgn(c.dE,1)} Gt</span>${c.y0!==c.y1?` · 1.5 °C budget runs out: ${c.y0||'after 2050'} → ${c.y1||'after 2050'}`:''}</p>`}
- const eY=p.E35!=null?2035:2050,eV=p.E35!=null?p.E35:p.E50;
- const mini=`<div class="pmini"><b>Where your plan leads</b><span>2050 warming <b>${f2(p.T)} °C</b> <i>no action ${f2(gT)}</i></span><span>${eY} emissions <b>${f1(eV)} Gt</b> <i>now ${f1(st.E)}</i></span>${lastChange?`<span class="pm-chg${Date.now()-lastChange.at<1500?' flash':''}">${lastChange.label}: <b class="${good(lastChange.dT)}">${sgn(lastChange.dT)} °C</b> · <b class="${good(lastChange.dE)}">${sgn(lastChange.dE,1)} Gt</b></span>`:''}</div>`;
- const html=mini+`<div class="pfull"><h2>Where your plan leads <button class="info" data-info="plan" aria-label="How is this worked out?">?</button></h2>
- <div class="planrow"><div><small>Warming in 2050</small><b>${f2(p.T)} °C</b><span>no action: ${f2(gT)} °C</span></div>
- <div><small>Net emissions in ${p.E35!=null?2035:2050}</small><b>${f1(p.E35!=null?p.E35:p.E50)} Gt</b><span>this year: ${f1(st.E)} Gt</span></div>
- <div><small>1.5 °C budget runs out</small><b>${y15}</b><span>${Math.max(0,Math.round(CFG.cb0-st.cum))} Gt left now</span></div>
- <div><small>Public support next year</small><b>${Math.round(sp.next)}</b><span>rules use ${sp.up} a year</span></div>
- <div><small>Budget next year</small><b>$${Math.round(mn)}bn</b><span>after research costs</span></div></div>${chg}
- <p class="cap">Keeps today's rules, research and projects to 2050, with nothing new built and no surprise events.</p></div>`;
- ['planR','planB'].forEach(id=>$(id).innerHTML=html);stickPlan()}
-// The plan panel sticks under the status bar and folds to one line while stuck.
-function stickPlan(){const bar=$('statbar');if(!bar)return;const h=bar.offsetHeight;document.documentElement.style.setProperty('--sbh',h+'px');
- document.querySelectorAll('.plan').forEach(pl=>{const s=pl.previousElementSibling;if(!s||!s.classList.contains('plansent'))return;pl.classList.toggle('stuck',s.getBoundingClientRect().top<h-1)})}
-addEventListener('scroll',stickPlan,{passive:true});addEventListener('resize',stickPlan);
+function planPanel(){const st=G.st,pl=$('planline'),tab=['rules','build'].find(k=>!$('v-'+k).hidden);pl.hidden=!tab;
+ if(!tab){sizeHeader();return}
+ if(st.over){pl.innerHTML='<span class="note">The run has ended. Start a new game to plan again.</span>';sizeHeader();return}
+ const p=plan(),gT=noAct().T,eY=p.E35!=null?2035:2050,eV=p.E35!=null?p.E35:p.E50;
+ const c=lastChange,fresh=c&&Date.now()-c.at<1500;
+ pl.innerHTML=`<b class="pl-t">Where your plan leads <button class="info" data-info="plan" aria-label="How is this worked out?">?</button></b>
+ <span>2050 warming <b>${f2(p.T)} °C</b> <i>no action ${f2(gT)}</i></span>
+ <span>${eY} emissions <b>${f1(eV)} Gt</b> <i>now ${f1(st.E)}</i></span>
+ ${c?`<span class="pl-chg${fresh?' flash':''}">${c.label}: <b class="${good(c.dT)}">${sgn(c.dT)} °C</b> · <b class="${good(c.dE)}">${sgn(c.dE,1)} Gt</b>${c.y0!==c.y1?` · 1.5 °C budget ${c.y0||'after 2050'} → ${c.y1||'after 2050'}`:''}</span>`:'<span class="note">Each option below shows where it would take you.</span>'}`;
+ sizeHeader()}
+// Keep scrolling clear of the sticky header
+function sizeHeader(){const h=$('sticky').offsetHeight;document.documentElement.style.setProperty('--hh',h+'px')}
+addEventListener('resize',sizeHeader);
+// How to play: a drop-down from the header, closed by default
+document.addEventListener('click',e=>{const b=e.target.closest('#howbtn'),hw=$('howto');if(b){const open=hw.hidden;hw.hidden=!open;b.setAttribute('aria-expanded',open);return}if(!hw.hidden&&!e.target.closest('#howto'))(hw.hidden=true,$('howbtn').setAttribute('aria-expanded',false))});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('howto').hidden){$('howto').hidden=true;$('howbtn').setAttribute('aria-expanded',false)}});
 function fxLine(r,base,isAir){const dT=r.T-base.T,dE=(r.E35!=null?r.E35-base.E35:r.E50-base.E50),bits=[`warming in 2050 <b class="${good(dT)}">${sgn(dT)} °C</b>`,`emissions in ${r.E35!=null?'2035':'2050'} <b class="${good(dE)}">${sgn(dE,1)} Gt</b>`];
  if(isAir)bits.push(`health <b class="${good(r.health-base.health,false)}">${sgn((r.health-base.health)*100,0)} pts</b>`);return bits.join(' · ')}
 
-function render(){const st=G.st;GFX.setWarm(st.T);if(globe)globeInfo();$('t-build').textContent=`2 · Research and build · $${Math.round(st.money)}bn`;
+function render(){const st=G.st;GFX.setWarm(st.T);if(globe)globeInfo();$('t-build').innerHTML=`<span class="lg">2 · Research and build · $${Math.round(st.money)}bn</span><span class="sh">2 · Build</span>`;
  stats();budget();rules();research();projects();planPanel();regions();eventPanel();log();charts();endPanel()}
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||!G)return;const st=G.st,d=b.dataset;
  if(d.info){showInfo(b);return}
