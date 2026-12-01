@@ -364,8 +364,8 @@ const TECHS=[
  {id:'protein',name:'Alternative proteins',stage:2,minY:[0,3,3,5],note:'Mature: less land and methane from farming worldwide.'},
  {id:'fusion',name:'Fusion power',stage:0,minY:[8,8,8,8],speculative:true,note:'Speculative. Very unlikely to matter before 2050.'}];
 const PROJ=[
- {id:'solar',max:6,name:'Solar farms, 300 GW',sector:'Power',cost:180,build:2,upfront:0.6,cut:0.33,vre:1,regions:['petro','rising','north'],catch:'Making the panels emits up front: about 48 g CO₂e per kWh over their life, mostly before they run. Needs a free grid slot or half the output is wasted.'},
- {id:'wind',max:6,name:'Onshore wind, 200 GW',sector:'Power',cost:260,build:2,upfront:0.14,cut:0.34,vre:1,regions:['north','rising','petro'],catch:'Low life-cycle emissions, about 11 g per kWh. Needs a free grid slot or half the output is wasted.'},
+ {id:'solar',max:6,name:'Solar farms, 300 GW',sector:'Power',cost:180,build:2,upfront:0.6,cut:0.33,vre:1,regions:['petro','rising','north'],catch:'Making the panels emits up front: about 48 g CO₂e per kWh over their life, mostly before they run. Needs a free grid slot in the region: grid upgrades and mature long-duration storage add more.'},
+ {id:'wind',max:6,name:'Onshore wind, 200 GW',sector:'Power',cost:260,build:2,upfront:0.14,cut:0.34,vre:1,regions:['north','rising','petro'],catch:'Low life-cycle emissions, about 11 g per kWh. Needs a free grid slot in the region: grid upgrades and mature long-duration storage add more.'},
  {id:'grid',max:4,name:'Grid and storage upgrade',sector:'Power',cost:120,build:3,upfront:0.05,slots:2,regions:['north','petro','rising'],catch:'Cuts nothing by itself. Adds 2 grid slots so more wind and solar can connect.'},
  {id:'retire',name:'Buy out and close 100 GW of coal',sector:'Power',cost:60,build:1,upfront:0,cut:0.5,coalRetire:1,regions:['rising','north'],catch:'Immediate cut and cleaner air. Losing the sulphur pollution unmasks some warming, and power prices spike unless you have built as much clean power there.'},
  {id:'nuclear',max:3,name:'Nuclear fleet, 20 GW',sector:'Power',cost:200,build:8,upfront:0.02,cut:0.13,regions:['north','rising'],catch:'Very low emissions and steady output, but slow and expensive until small modular reactors mature.'},
@@ -405,6 +405,7 @@ function costOf(st,P){let c=P.cost,b=P.build;
 function canBuild(st,pid,rid){const P=PJ[pid],{cost}=costOf(st,P);
  if(st.over)return'The game is over';
  if(!P.regions.includes(rid))return'Not available here';
+ if(P.vre&&slotsFree(st,rid)<=0)return'Grid full here: build a grid upgrade first';
  if(P.needs&&st.tech[P.needs[0]].stage<P.needs[1])return`Needs ${TC[P.needs[0]].name.toLowerCase()} at ${STAGES[P.needs[1]].toLowerCase()}`;
  if(P.id==='solar'&&st.solarBan)return'Solar paused this year';
  const n=st.proj.filter(p=>p.id===pid&&p.r===rid).length;
@@ -412,8 +413,8 @@ function canBuild(st,pid,rid){const P=PJ[pid],{cost}=costOf(st,P);
  if(P.max&&n>=P.max)return`Limit reached here (${P.max})`;
  if(st.money<cost)return`Needs $${cost}bn`;
  return''}
-function slotsFree(st,rid){const y=st.year;let slots=RG[rid].slots+(st.tech.storage.stage>=3?2:0),vre=0;
- st.proj.forEach(p=>{if(p.r!==rid)return;const P=PJ[p.id];if(P.slots)slots+=P.slots;if(P.vre)vre++});return slots-vre}
+function slotsFree(st,rid){const by=st.year+2;let slots=RG[rid].slots+(st.tech.storage.stage>=3?2:0),vre=0;
+ st.proj.forEach(p=>{if(p.r!==rid)return;const P=PJ[p.id];if(P.slots&&p.done<=by)slots+=P.slots;if(P.vre)vre++});return slots-vre}
 function build(st,pid,rid){if(canBuild(st,pid,rid))return false;const P=PJ[pid],{cost,build}=costOf(st,P);
  st.money-=cost;st.proj.push({id:pid,r:rid,y:st.year,done:st.year+build,stored:0,meth:null,fires:0});
  st.log.push({y:st.year,t:`Started ${P.name} in ${RG[rid].name} ($${cost}bn, ready ${st.year+build}).`});return true}
@@ -803,7 +804,7 @@ function effectLine(P,st){const a=[];
 function projects(){const st=G.st;
  $('buildhint').textContent=`You have $${Math.round(st.money)}bn. Grid slots free: ${REGIONS.map(R=>`${R.name} ${S.slotsFree(st,R.id)}`).join(', ')}.`;
  $('projects').innerHTML=PROJ.map(P=>{const{cost,build}=S.costOf(st,P);
-  const local=w=>w.startsWith('No coal')?'no coal left':w.startsWith('Limit reached')?'limit reached':'';
+  const local=w=>w.startsWith('No coal')?'no coal left':w.startsWith('Limit reached')?'limit reached':w.startsWith('Grid full')?'grid full':'';
   const btns=P.regions.map(rid=>{const why=S.canBuild(st,P.id,rid),l=why&&local(why);return`<button class="rb" data-build="${P.id}:${rid}" ${why?'disabled':''} title="${why}">${RG[rid].name}${l?`<small>${l}</small>`:''}</button>`}).join('');
   const why=P.regions.map(rid=>S.canBuild(st,P.id,rid)).find(w=>w&&w!=='Not available here'&&!w.startsWith('Needs $')&&!local(w))||'';
   return`<article class="panel card"><header><span>${P.sector}</span><span>$${cost}bn · ${build} yr to build</span></header><h3>${P.name}</h3><div class="nums">${effectLine(P,st)}</div>${projWedges(P)}<p>${P.catch}</p><div class="acts">${btns}${why?`<span class="why">${why}</span>`:''}</div></article>`}).join('');
