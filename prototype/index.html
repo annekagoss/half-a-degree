@@ -133,6 +133,13 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .wleg button{display:flex;justify-content:space-between;gap:8px;border:0;border-bottom:1px dotted var(--edge);border-radius:0;background:none;padding:2px 0;min-height:0;font:inherit;color:inherit;text-align:left;cursor:pointer}.wleg button:hover span{color:var(--acc)}
 #pop h3{margin-bottom:6px}#pop p{margin:0 0 6px;color:var(--ink)}#pop small{color:var(--muted)}
 .plan h2{font-size:18px;margin-bottom:8px}
+.plan{position:sticky;top:var(--sbh,96px);z-index:14;background:var(--panel)}
+.plan .pmini{display:none;flex-wrap:wrap;gap:4px 18px;align-items:baseline;font-size:14px}
+.plan .pmini i{font-style:normal;color:var(--muted);font-size:12px}
+.plan.stuck{padding:8px 14px;border-radius:0 0 12px 12px;box-shadow:0 8px 18px #000a}
+.plan.stuck .pfull{display:none}.plan.stuck .pmini{display:flex}
+.plansent{height:1px;margin-bottom:-1px}
+@media(max-width:600px){.plan .pmini{gap:2px 12px;font-size:13px}.plan .pmini>b{flex-basis:100%}}
 .planrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .planrow div{display:flex;flex-direction:column}.planrow small{color:var(--muted);font-size:12px}.planrow b{font-size:22px;font-variant-numeric:tabular-nums}.planrow span{font-size:12px;color:var(--muted)}
 .chg{margin:10px 0 0;padding:8px 10px;border-radius:8px;background:#0f1a30;font-size:14px}
@@ -289,7 +296,7 @@ textarea{width:100%;min-height:180px;background:#0a1020;color:var(--ink);border:
 <div id="pop" role="dialog" aria-modal="false" hidden></div>
 
 <section class="band" id="v-rules" hidden>
-  <div class="panel plan" id="planR" aria-live="polite"></div>
+  <div class="plansent" aria-hidden="true"></div><div class="panel plan" id="planR" aria-live="polite"></div>
   <div class="grid" style="margin-top:16px">
     <div class="panel"><h2>Budget <button class="info" data-info="money" aria-label="What is the budget?">?</button></h2><div id="budget"></div></div>
     <div class="panel"><h2>Public support <button class="info" data-info="support" aria-label="What is public support?">?</button></h2><div id="mandate"></div></div>
@@ -299,7 +306,7 @@ textarea{width:100%;min-height:180px;background:#0a1020;color:var(--ink);border:
 </section>
 
 <section class="band" id="v-build" hidden>
-  <div class="panel plan" id="planB" aria-live="polite"></div>
+  <div class="plansent" aria-hidden="true"></div><div class="panel plan" id="planB" aria-live="polite"></div>
   <h2 style="margin-top:20px">Research <button class="info" data-info="stages" aria-label="What are the technology stages?">?</button></h2>
   <p class="note">Funding raises a technology's yearly chance of reaching its next stage. It can't skip the minimum years a stage takes.</p>
   <div class="cards" id="research"></div>
@@ -1126,18 +1133,24 @@ function supportNext(st){const up=RULES.reduce((s,R)=>s+R.upkeep[st.rules[R.id].
 function nextInc(st){const sp=supportNext(st).next;return{sp,contrib:S.contrib(sp,st),tax:S.taxRev(st),finance:st.finance,pen:st.pen,rc:S.researchCost(st)}}
 function moneyNext(st){const n=nextInc(st);return Math.max(0,Math.min(CFG.bankCap,st.money)+n.contrib+n.tax+n.finance-n.pen-n.rc)}
 function planPanel(){const st=G.st;if(st.over){['planR','planB'].forEach(id=>$(id).innerHTML='<p class="note">The run has ended. Start a new game to plan again.</p>');return}
- const p=plan(),gT=G.gh.T,sp=supportNext(st),mn=moneyNext(st);
+ const p=plan(),gT=noAct().T,sp=supportNext(st),mn=moneyNext(st);
  const y15=st.cum>=CFG.cb0?'already spent':p.y15?String(p.y15):'not before 2050';
  let chg='';if(lastChange){const c=lastChange,fresh=Date.now()-c.at<1500;
   chg=`<p class="chg ${fresh?'flash':''}"><b>${c.label}</b> → by 2050: <span class="${good(c.dT)}">${sgn(c.dT)} °C</span> · net emissions in ${c.eLab}: <span class="${good(c.dE)}">${sgn(c.dE,1)} Gt</span>${c.y0!==c.y1?` · 1.5 °C budget runs out: ${c.y0||'after 2050'} → ${c.y1||'after 2050'}`:''}</p>`}
- const html=`<h2>Where your plan leads <button class="info" data-info="plan" aria-label="How is this worked out?">?</button></h2>
+ const eY=p.E35!=null?2035:2050,eV=p.E35!=null?p.E35:p.E50;
+ const mini=`<div class="pmini"><b>Where your plan leads</b><span>2050 warming <b>${f2(p.T)} °C</b> <i>no action ${f2(gT)}</i></span><span>${eY} emissions <b>${f1(eV)} Gt</b> <i>now ${f1(st.E)}</i></span>${lastChange?`<span class="pm-chg${Date.now()-lastChange.at<1500?' flash':''}">${lastChange.label}: <b class="${good(lastChange.dT)}">${sgn(lastChange.dT)} °C</b> · <b class="${good(lastChange.dE)}">${sgn(lastChange.dE,1)} Gt</b></span>`:''}</div>`;
+ const html=mini+`<div class="pfull"><h2>Where your plan leads <button class="info" data-info="plan" aria-label="How is this worked out?">?</button></h2>
  <div class="planrow"><div><small>Warming in 2050</small><b>${f2(p.T)} °C</b><span>no action: ${f2(gT)} °C</span></div>
  <div><small>Net emissions in ${p.E35!=null?2035:2050}</small><b>${f1(p.E35!=null?p.E35:p.E50)} Gt</b><span>this year: ${f1(st.E)} Gt</span></div>
  <div><small>1.5 °C budget runs out</small><b>${y15}</b><span>${Math.max(0,Math.round(CFG.cb0-st.cum))} Gt left now</span></div>
  <div><small>Public support next year</small><b>${Math.round(sp.next)}</b><span>rules use ${sp.up} a year</span></div>
  <div><small>Budget next year</small><b>$${Math.round(mn)}bn</b><span>after research costs</span></div></div>${chg}
- <p class="cap">Keeps today's rules, research and projects to 2050, with nothing new built and no surprise events.</p>`;
- ['planR','planB'].forEach(id=>$(id).innerHTML=html)}
+ <p class="cap">Keeps today's rules, research and projects to 2050, with nothing new built and no surprise events.</p></div>`;
+ ['planR','planB'].forEach(id=>$(id).innerHTML=html);stickPlan()}
+// The plan panel sticks under the status bar and folds to one line while stuck.
+function stickPlan(){const bar=$('statbar');if(!bar)return;const h=bar.offsetHeight;document.documentElement.style.setProperty('--sbh',h+'px');
+ document.querySelectorAll('.plan').forEach(pl=>{const s=pl.previousElementSibling;if(!s||!s.classList.contains('plansent'))return;pl.classList.toggle('stuck',s.getBoundingClientRect().top<h-1)})}
+addEventListener('scroll',stickPlan,{passive:true});addEventListener('resize',stickPlan);
 function fxLine(r,base,isAir){const dT=r.T-base.T,dE=(r.E35!=null?r.E35-base.E35:r.E50-base.E50),bits=[`warming in 2050 <b class="${good(dT)}">${sgn(dT)} °C</b>`,`emissions in ${r.E35!=null?'2035':'2050'} <b class="${good(dE)}">${sgn(dE,1)} Gt</b>`];
  if(isAir)bits.push(`health <b class="${good(r.health-base.health,false)}">${sgn((r.health-base.health)*100,0)} pts</b>`);return bits.join(' · ')}
 
