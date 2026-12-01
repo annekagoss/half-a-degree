@@ -224,7 +224,7 @@ textarea{width:100%;min-height:180px;background:#0a1020;color:var(--ink);border:
     <summary><b>How to play</b> · goal: by 2050, beat the dashed no-action line and shrink the red on the doughnut</summary>
     <ol>
       <li><b>1 · Budget and rules:</b> switch rules on or off. Each uses up some public support every year it's in force. Governments pay into your budget according to public support, so rules cost money as well as support; a carbon tax adds revenue that shrinks as emissions fall. Every option shows where it would take your world by 2050 before you pick it.</li>
-      <li><b>2 · Research and build:</b> fund technologies ($30bn a year each) to speed them through their stages, and spend your budget on projects in the regions. Read each card's catch: upfront emissions, grid slots, fire risk, reservoir methane.</li>
+      <li><b>2 · Research and build:</b> fund technologies ($30bn a year each, paid up front) to speed them through their stages, and spend your budget on projects in the regions. Read each card's catch: upfront emissions, grid slots, fire risk, reservoir methane.</li>
       <li><b>3 · End the year</b> with the button at the top. Projects finish building, the Earth responds on the dashboard, and events may ask you to choose.</li>
       <li><b>Read the dashboard:</b> the Earth spins inside the doughnut. Coral wedges outside the green ring are planetary boundaries you're overshooting; coral wedges inside it are people falling short. Tap any wedge to see what it measures and which rules, projects and research move it; every option also shows which wedges it changes by 2050. The rings are linked: damage to the planet feeds hunger and illness, electricity lifts incomes, a food or health crisis (past the yellow line) drags them down, and incomes set your budget. The instrument panels on either side start folded: tap a panel's title to open it, and tap again to fold it away.</li>
     </ol>
@@ -369,7 +369,7 @@ function newState(seed,ghost){
  const reg={};REGIONS.forEach(r=>reg[r.id]={gdp:1,eiI:1,ciI:1,base:r.e0,E:r.e0});
  const rules={};RULES.forEach(r=>rules[r.id]={lvl:0,since:CFG.start});
  const tech={};TECHS.forEach(t=>tech[t.id]={stage:t.stage,yrs:0,funded:false});
- const st={year:CFG.start,ghost:!!ghost,rs:seed|0,tb:seed|0,T:CFG.T0,ppm:CFG.ppm0,cum:0,E:0,money:contrib(CFG.mandate0),inc:{contrib:contrib(CFG.mandate0),tax:0,finance:0,pen:0,carry:0},mandate:CFG.mandate0,mnote:[],finance:0,pen:0,solarMult:1,solarBan:false,reg,rules,tech,proj:[],rest:REST.fossil,land:REST.land,soc:{energy:0.80,food:0.87,health:0.84,income:0.74},landOS:0.33,np:1.4,ne:1.6,hist:[],log:[],pending:null,over:false};
+ const st={year:CFG.start,ghost:!!ghost,rs:seed|0,tb:seed|0,T:CFG.T0,ppm:CFG.ppm0,cum:0,E:0,money:contrib(CFG.mandate0),inc:{contrib:contrib(CFG.mandate0),tax:0,finance:0,pen:0,carry:0,research:0},mandate:CFG.mandate0,mnote:[],finance:0,pen:0,solarMult:1,solarBan:false,reg,rules,tech,proj:[],rest:REST.fossil,land:REST.land,soc:{energy:0.80,food:0.87,health:0.84,income:0.74},landOS:0.33,np:1.4,ne:1.6,hist:[],log:[],pending:null,over:false};
  st.E=REGIONS.reduce((s,r)=>s+r.e0,0)+st.rest+st.land;
  st.hist.push({year:st.year,T:st.T,E:st.E,ppm:st.ppm,north:REGIONS[0].e0,petro:REGIONS[1].e0,rising:REGIONS[2].e0,rest:st.rest,land:st.land,rem:0});
  return st}
@@ -396,7 +396,9 @@ function build(st,pid,rid){if(canBuild(st,pid,rid))return false;const P=PJ[pid],
  st.money-=cost;st.proj.push({id:pid,r:rid,y:st.year,done:st.year+build,stored:0,meth:null,fires:0});
  st.log.push({y:st.year,t:`Started ${P.name} in ${RG[rid].name} ($${cost}bn, ready ${st.year+build}).`});return true}
 function setRule(st,id,lvl){if(st.over||st.rules[id].lvl===lvl)return;st.rules[id]={lvl,since:st.year};st.log.push({y:st.year,t:`${RU[id].name}: ${RU[id].levels[lvl].toLowerCase()}.`})}
-function toggleFund(st,id){const t=st.tech[id];if(st.over||t.stage>=3)return;t.funded=!t.funded;st.log.push({y:st.year,t:`${t.funded?'Funding':'Stopped funding'} ${TC[id].name}.`})}
+function toggleFund(st,id){const t=st.tech[id];if(st.over||t.stage>=3)return;
+ if(!t.funded){if(!st.ghost&&!t.paid){if(st.money<CFG.fundCost)return`Needs $${CFG.fundCost}bn`;st.money-=CFG.fundCost;t.paid=true;st.inc.research=(st.inc.research||0)+CFG.fundCost}t.funded=true}
+ else{if(!st.ghost&&t.paid){st.money+=CFG.fundCost;t.paid=false;st.inc.research=Math.max(0,(st.inc.research||0)-CFG.fundCost)}t.funded=false}st.log.push({y:st.year,t:`${t.funded?'Funding':'Stopped funding'} ${TC[id].name}.`})}
 function fossil(st){return REGIONS.reduce((a,R)=>a+st.reg[R.id].E,0)+st.rest}
 function econ(st){return st?clamp(st.soc.income/CFG.inc0,0.3,1.3):1}
 function contrib(m,st){return(CFG.contrib0+CFG.contribPer*clamp(m,0,100))*econ(st)}
@@ -411,7 +413,6 @@ function resolve(st,key){const p=st.pending;if(!p)return;let t='';
  st.log.push({y:st.year,t,e:1});st.pending=null}
 function step(st){
  const y=st.year,ev=[],prevE=st.E;st.solarMult=1;st.solarBan=false;
- if(!st.ghost){TECHS.forEach(T=>{const t=st.tech[T.id];if(t.funded){if(st.money>=CFG.fundCost)st.money-=CFG.fundCost;else{t.funded=false;ev.push(`Not enough budget to keep funding ${T.name}.`)}}})}
  TECHS.forEach((T,ti)=>{const t=st.tech[T.id];if(t.stage>=3){t.funded=false;return}t.yrs++;
   if(t.yrs>=T.minY[t.stage]){const p=T.speculative?(t.funded?0.05:0.01):(t.funded?0.35:0.12);if(h01((st.tb|0)^Math.imul(ti+1,0x9E3779B1)^Math.imul(st.year,0x85EBCA6B))<p){t.stage++;t.yrs=0;if(!st.ghost)ev.push(`${T.name} reaches ${STAGES[t.stage].toLowerCase()}.`)}}});
  let methCut=rfx(st,'meth','meth',y)+rfx(st,'fert','n2o',y)+(st.tech.protein.stage>=3?0.001:0),unmask=0,extra=0,sink=0,remove=0,landCut=0,albedo=0,jobs=0,burned=0,spikes=0;
@@ -474,6 +475,10 @@ function step(st){
   if((y+1)%5===0){const past=st.hist.length>=5?st.hist[st.hist.length-5].E:st.hist[0].E,fell=past-E;st.finance=Math.round(clamp(30+fell*30,0,150));
    ev.push(`Global summit: emissions ${fell>0?'fell':'rose'} ${Math.abs(fell).toFixed(1)} Gt over five years. Climate finance set at $${st.finance}bn a year.`)}
   st.inc={contrib:contrib(st.mandate,st),tax:taxRev(st),finance:st.finance,pen:st.pen,carry:Math.min(CFG.bankCap,st.money)};st.money=st.inc.carry+st.inc.contrib+st.inc.tax+st.inc.finance-st.inc.pen;st.pen=0;
+  // Research is paid up front each year, so the budget you see is what's left to spend.
+  const cut=[];TECHS.forEach(T=>{const t=st.tech[T.id];t.paid=false;if(t.stage>=3){t.funded=false;return}if(t.funded){if(st.money>=CFG.fundCost){st.money-=CFG.fundCost;t.paid=true}else{t.funded=false;cut.push(T.name)}}});
+  st.inc.research=TECHS.filter(T=>st.tech[T.id].paid).length*CFG.fundCost;
+  if(cut.length)ev.push(`Your new budget couldn't cover all your research, so funding stopped for ${cut.join(', ')}.`);
   const r=rand(st),coalNow=st.rules.coal.lvl||st.proj.some(p=>p.id==='retire'&&p.done>=y-1);
   if(r<0.14){if(st.T>1.45){st.mandate+=5;ev.push('Record heatwave across three continents. Public appetite for action jumps.')}}
   else if(r<0.26){if(coalNow)st.pending={text:'Coal towns protest the closures. Thousands of jobs are at stake.',opts:[['Fund retraining and pensions ($40bn)','retrain'],['Slow the phase-out: law off for now','slow'],['Hold firm (support −6)','firm']]}}
@@ -724,16 +729,16 @@ function budget(){const st=G.st,n=nextInc(st),lvl=st.rules.price.lvl,rate=RU.pri
   sum=Math.round(n.contrib+n.tax+n.finance-n.pen),nextSummit=st.year+(5-((st.year+1)%5))%5;
  const row=(name,v,note,neg)=>`<li><span>${name}</span><b class="${neg?'o':''}">${neg?'−':''}$${Math.round(Math.abs(v))}bn</b><small>${note}</small></li>`;
  $('budget').innerHTML=`<p class="big" style="font-size:30px">$${Math.round(st.money)}bn <small class="note">to spend this year</small></p>
- <p class="note">This year: $${Math.round(inc.contrib)}bn from governments${inc.tax?`, $${inc.tax}bn from the carbon tax`:''}${inc.finance?`, $${inc.finance}bn climate finance`:''}${inc.carry?`, $${Math.round(inc.carry)}bn carried over`:''}${inc.pen?`, −$${inc.pen}bn recession`:''}.</p>
+ <p class="note">This year: $${Math.round(inc.contrib)}bn from governments${inc.tax?`, $${inc.tax}bn from the carbon tax`:''}${inc.finance?`, $${inc.finance}bn climate finance`:''}${inc.carry?`, $${Math.round(inc.carry)}bn carried over`:''}${inc.pen?`, −$${inc.pen}bn recession`:''}.${inc.research?` $${inc.research}bn of it has already gone to research.`:''}</p>
  <h3 class="srch">Where next year's money comes from</h3>
  <ul class="srcs">
  ${row('Government contributions',n.contrib,`Governments pay in more when the public backs your programme: $${CFG.contrib0}bn a year plus $${CFG.contribPer}bn for every point of public support, scaled by how the world economy is doing. Support next year: about ${Math.round(n.sp)}. Economy: ${Math.round(S.econ(st)*100)}% of 2027${S.econ(st)<0.97?', shrunk by hunger and illness':''}.`)}
  ${row('Carbon tax',n.tax,lvl?`${Math.round(CFG.taxShare*100)}% of what a $${rate}-a-tonne tax raises on ${S.fossil(st).toFixed(1)} Gt of fossil CO₂. It shrinks as emissions fall.`:'The carbon tax is off. Turn it on below to add revenue.')}
  ${row('Climate finance',n.finance,`Set at each five-year global summit by how much world emissions fell. Next summit at the end of ${nextSummit}.`)}
  ${n.pen?row('Recession',n.pen,'A one-year drop after a global recession.',true):''}
- ${n.rc?row('Research funding',n.rc,`$${CFG.fundCost}bn a year for each technology you fund, paid at the end of this year.`,true):''}
+ ${n.rc?row('Research funding',n.rc,`$${CFG.fundCost}bn for each technology you keep funding, taken off the top of next year's budget. This year's is already paid.`,true):''}
  </ul>
- <p class="note">New money next year: <b>$${sum}bn</b>. Anything you don't spend this year carries over (up to $${CFG.bankCap}bn), so if you spend nothing you'll have about <b>$${Math.round(nxt)}bn</b>.</p>`;
+ <p class="note">New money next year: <b>$${sum}bn</b>, less research. Anything you don't spend this year carries over (up to $${CFG.bankCap}bn), so if you spend nothing you'll have about <b>$${Math.round(nxt)}bn</b> to spend.</p>`;
  const up=RULES.reduce((s,R)=>s+R.upkeep[st.rules[R.id].lvl],0);
  $('mandate').innerHTML=`<p class="big" style="font-size:30px">${Math.round(st.mandate)} <small class="note">of 100</small></p><div class="meter"><i style="width:${clamp(st.mandate,0,100)}%"></i></div>
  <p class="note">Your rules use ${up} a year. Each point of support brings $${CFG.contribPer}bn a year from governments, so support you spend on rules also shrinks next year's budget. Support recovers 2 a year by itself, and rises with finished projects, cleaner air and climate disasters. It falls with wildfires, power-price spikes and protests. If it runs out, your most expensive rule is switched off.</p>
@@ -756,7 +761,7 @@ function research(){const st=G.st;
    fx=`<p class="aff"><b>Funding it:</b> next stage in ${yrs(rem+1,rem+Math.ceil(2/pf))} instead of ${yrs(rem+1,rem+Math.ceil(2/pu))}. By 2050: <b class="${good(on.T-off.T)}">${sgn(on.T-off.T)} °C</b> · ${on.E35!=null?'2035':'2050'} emissions <b class="${good((on.E35??on.E50)-(off.E35??off.E50))}">${sgn((on.E35??on.E50)-(off.E35??off.E50),1)} Gt</b> · costs $30bn a year<br>${wedgeDelta(on,off)}</p>`}
   return`<article class="panel card"><header><span>${STAGES[t.stage]}</span><span>${T.speculative?'speculative':''}</span></header><h3>${T.name}</h3>
   <div class="pills">${STAGES.map((_,i)=>`<span class="${i<=t.stage?'f':''}"></span>`).join('')}</div><p>${T.note}</p><p class="${t.funded?'s':''}">${when}${t.funded&&t.stage<3?' (funded)':''}</p>${fx}
-  <div class="acts">${t.stage<3?`<button class="${t.funded?'on':''}" data-fund="${T.id}" ${st.over?'disabled':''}>${t.funded?'Funded · $30bn/yr':'Fund · $30bn/yr'}</button>`:''}</div></article>`}).join('')}
+  <div class="acts">${t.stage<3?`<button class="${t.funded?'on':''}" data-fund="${T.id}" ${st.over||(!t.funded&&st.money<CFG.fundCost)?'disabled':''}>${t.funded?'Funded · $30bn/yr':st.money<CFG.fundCost?'Fund · needs $30bn':'Fund · $30bn/yr'}</button>`:''}</div></article>`}).join('')}
 function effectLine(P,st){const a=[];
  if(P.cut)a.push(`Cuts ${P.cut} Gt/yr`);if(P.sink)a.push(`Sink up to ${P.sink} Gt/yr after ${P.ramp} yrs`);if(P.landCut)a.push(`Cuts land emissions ${P.landCut} Gt/yr`);
  if(P.methCut)a.push('Slows warming fast');if(P.remove)a.push(`Removes ${P.remove*2**Math.max(0,st.tech.dac.stage-1)} Gt/yr`);if(P.slots)a.push('+2 grid slots');if(P.energy)a.push('Energy access +3 pts');if(P.adapt)a.push('Softens climate damage');
@@ -1017,7 +1022,7 @@ const INFO={
  cbudget:['Carbon budget','How much more CO₂ the world can release and still have an even chance of keeping warming under a given level. Every tonne emitted spends it, and only removing CO₂ from the air can give some back.','On 1 January 2027 about 87 billion tonnes are left for 1.5 °C: about two years at today\'s 42 billion tonnes a year. For 1.7 °C it\'s about 457, and for 2 °C about 1,007. Source: Indicators of Global Climate Change 2025.'],
  cprice:['Carbon tax','A tax on every tonne of CO₂ that companies and power plants release: $50 a tonne at Moderate, $100 at High. Coal, oil and gas become more expensive, so cleaner options win on price without you having to build them.','Governments return most of what it raises to households and businesses; 8% goes into your budget. Because it\'s charged per tonne, the revenue shrinks as emissions fall: a carbon tax that works earns less every year. It takes about two years to reach full effect as businesses adjust. Many countries already price carbon, through a tax or emissions trading.'],
  support:['Public support','How strongly people back your climate programme, from 0 to 100. Every rule in force uses some each year, and governments pay into your budget according to it: $150bn a year plus $3bn for every point.','It recovers by itself slowly, and rises with finished projects, cleaner air and climate disasters. It falls with wildfires, power-price spikes and protests. If it runs out, your most expensive rule is switched off.'],
- money:['Budget','Public money you can spend this year, in billions of US dollars. It comes from three places: government contributions, which rise and fall with public support ($150bn a year plus $3bn per point) and shrink when a food or health crisis drags incomes down; part of the carbon tax revenue, which shrinks as emissions fall; and climate finance agreed at each five-year summit, which grows when world emissions fall.','Research funding is paid at the end of the year. Unspent money carries over, up to $600bn. A global recession can cut a year\'s budget.'],
+ money:['Budget','Public money you can spend this year, in billions of US dollars. It comes from three places: government contributions, which rise and fall with public support ($150bn a year plus $3bn per point) and shrink when a food or health crisis drags incomes down; part of the carbon tax revenue, which shrinks as emissions fall; and climate finance agreed at each five-year summit, which grows when world emissions fall.','Research comes off the top: $30bn per technology when you start funding it, then again at the start of each year you keep it, so the budget you see is what you can spend on projects. Unspent money carries over, up to $600bn. A global recession can cut a year\'s budget.'],
  stages:['Technology stages','Prototype, demonstration, early adoption, mature: the readiness stages the International Energy Agency uses. Funding research raises a technology\'s chance of reaching the next stage each year.','No amount of money can skip the minimum years a stage takes. Some projects need a technology at a certain stage before you can build them.'],
  plan:['Where your plan leads','The game runs your world forward to 2050 eight times, keeping today\'s rules, research and projects, building nothing new and skipping surprise events.','Every option on this page shows its own projection, so you can see what it changes before you choose. The numbers are averages of the eight runs.']};
 
@@ -1095,7 +1100,7 @@ let lastChange=null;
 function noteChange(label,before){const a=plan();lastChange={label,dT:a.T-before.T,dE:a.E35!=null&&before.E35!=null?a.E35-before.E35:a.E50-before.E50,eLab:a.E35!=null?'2035':'2050',y0:before.y15,y1:a.y15,at:Date.now()}}
 function supportNext(st){const up=RULES.reduce((s,R)=>s+R.upkeep[st.rules[R.id].lvl],0);return{up,next:clamp(st.mandate+2-up+(st.rules.air.lvl?1:0),0,100)}}
 function nextInc(st){const sp=supportNext(st).next;return{sp,contrib:S.contrib(sp,st),tax:S.taxRev(st),finance:st.finance,pen:st.pen,rc:S.researchCost(st)}}
-function moneyNext(st){const n=nextInc(st);return Math.min(CFG.bankCap,Math.max(0,st.money-n.rc))+n.contrib+n.tax+n.finance-n.pen}
+function moneyNext(st){const n=nextInc(st);return Math.max(0,Math.min(CFG.bankCap,st.money)+n.contrib+n.tax+n.finance-n.pen-n.rc)}
 function planPanel(){const st=G.st;if(st.over){['planR','planB'].forEach(id=>$(id).innerHTML='<p class="note">The run has ended. Start a new game to plan again.</p>');return}
  const p=plan(),gT=G.gh.T,sp=supportNext(st),mn=moneyNext(st);
  const y15=st.cum>=CFG.cb0?'already spent':p.y15?String(p.y15):'not before 2050';
