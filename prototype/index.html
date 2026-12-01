@@ -27,7 +27,18 @@ h3{font-size:16px;font-weight:600}
 .band{padding:20px max(4vw,16px)}
 .top{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:end;justify-content:space-between;border-bottom:1px solid var(--edge);background:linear-gradient(#0a1020,var(--bg))}
 .sub{color:var(--muted);margin:6px 0 0;font-size:14px}
-.stats{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:end}
+html{scroll-padding-top:110px}@media(max-width:600px){html{scroll-padding-top:70px}}
+.statbar{position:sticky;top:0;z-index:15;padding:10px max(4vw,16px);background:#0a1020ee;backdrop-filter:blur(6px);border-bottom:1px solid var(--edge)}
+.stats{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:end}
+.stat .sub{display:block;font-size:12px;color:var(--muted);white-space:nowrap;min-height:16px}
+.stat small .spent{color:var(--over);font-weight:600}.stats .sh{display:none}
+.stat.pulse .big{animation:spulse 1.2s ease-out}
+@keyframes spulse{0%{color:var(--acc);text-shadow:0 0 12px #4cc9f088}100%{color:inherit;text-shadow:none}}
+.dchip{font-style:normal;font-size:12px;font-weight:700;margin-left:6px;vertical-align:middle;animation:dfade 3s ease-out forwards}
+@keyframes dfade{0%,60%{opacity:1}100%{opacity:0}}
+#endyear{margin-left:auto}
+@media (prefers-reduced-motion:reduce){.stat.pulse .big,.dchip{animation:none}}
+@media(max-width:600px){.statbar{padding:6px 12px}.stats{gap:4px 16px;flex-wrap:nowrap;align-items:center}.stat.yr,.stat.warm{display:none}.stat .big{font-size:17px}.stat small{font-size:11px;white-space:nowrap}.stat small .info,.stat .sub,.dchip,.stats .lg{display:none}.stats .sh{display:inline}#endyear{padding:6px 12px;font-size:14px;min-height:40px;white-space:nowrap}}
 .stat .big{font-size:clamp(20px,2.4vw,28px);white-space:nowrap}
 .stat small{display:block;color:var(--muted);font-size:13px}
 .warm .big{color:var(--warn)}
@@ -35,6 +46,7 @@ button{font:inherit;font-size:14px;color:var(--ink);background:#16213a;border:1p
 button:hover{border-color:var(--acc)}
 button:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 button:disabled{opacity:.45;cursor:not-allowed}
+.rb small{display:block;font-size:11px;font-weight:400;color:var(--muted);line-height:1.2}
 .primary,.on{background:var(--acc);color:#04121a;border-color:var(--acc);font-weight:600}
 [hidden]{display:none!important}
 .howto summary{cursor:pointer;font-size:15px}
@@ -213,8 +225,9 @@ textarea{width:100%;min-height:180px;background:#0a1020;color:var(--ink);border:
     <h1 class="logo"><canvas id="logo" width="120" height="24" aria-hidden="true"></canvas><span class="sr">Half a Degree</span></h1>
     <p class="sub">Prototype · a planet-scale climate simulator, 2027 to 2050. Numbers are approximate and meant to be argued with.</p>
   </div>
-  <div class="topr"><div class="stats" id="stats"></div><button id="sound" aria-pressed="false">♪ Sound off</button></div>
+  <div class="topr"><button id="sound" aria-pressed="false">♪ Sound off</button></div>
 </section>
+<div class="statbar" id="statbar"><div class="stats" id="stats"></div></div>
 
 <section class="band" id="eventband" hidden><div class="panel event" id="event"></div></section>
 <section class="band" id="endband" hidden><div class="panel end" id="end"></div></section>
@@ -499,13 +512,14 @@ function doughnut(st){const T=st.T,p=st.ppm,W=wedgeVals(st);
   inner:[['Energy access',1-st.soc.energy],['Food',1-st.soc.food],['Health',1-st.soc.health],['Income',1-st.soc.income]]}}
 // Projection of the current plan: same rules, research and projects, nothing new built, no events.
 // n runs with fixed seeds, so comparing two plans uses the same random draws (differences are the plan, not luck).
-function forecast(st,mutate,n,traj){n=n||8;const r={T:0,E35:0,E50:0,health:0,y15:0,D:{outer:Array(9).fill(0),inner:Array(4).fill(0)}};let yc=0;const TT={},EE={};
+function forecast(st,mutate,n,traj){n=n||8;const BK=[CFG.cb0,CFG.cb17,CFG.cb20],ycs=BK.map(()=>[]);const r={T:0,E35:0,E50:0,health:0,y15:0,D:{outer:Array(9).fill(0),inner:Array(4).fill(0)}};let yc=0;const TT={},EE={};
  for(let i=0;i<n;i++){const c=JSON.parse(JSON.stringify(Object.assign({},st,{log:[],hist:st.hist.slice(-1)})));c.ghost=true;c.pending=null;c.over=false;c.rs=(st.rs+Math.imul(i+1,0x9E3779B1))|0;c.tb=c.rs;if(mutate)mutate(c);
-  let y15=c.cum>=CFG.cb0?c.year:null;
-  while(!c.over){step(c);if(traj){TT[c.year]=(TT[c.year]||0)+c.T;EE[c.year]=(EE[c.year]||0)+c.E}if(c.year===2036)r.E35+=c.E;if(y15==null&&c.cum>=CFG.cb0)y15=c.year-1}
+  let y15=c.cum>=CFG.cb0?c.year:null;const yb=BK.map(B=>c.cum>=B?c.year:null);
+  while(!c.over){step(c);BK.forEach((B,k)=>{if(yb[k]==null&&c.cum>=B)yb[k]=c.year-1});if(traj){TT[c.year]=(TT[c.year]||0)+c.T;EE[c.year]=(EE[c.year]||0)+c.E}if(c.year===2036)r.E35+=c.E;if(y15==null&&c.cum>=CFG.cb0)y15=c.year-1}
   r.T+=c.T;r.E50+=c.E;r.health+=c.soc.health;if(y15!=null){r.y15+=y15;yc++}
+  yb.forEach((v,k)=>{if(v!=null)ycs[k].push(v)});
   const dd=doughnut(c);dd.outer.forEach(([,v],k)=>r.D.outer[k]+=v/n);dd.inner.forEach(([,v],k)=>r.D.inner[k]+=v/n)}
- r.T/=n;r.E35/=n;r.E50/=n;r.health/=n;r.y15=yc>n/2?Math.round(r.y15/yc):null;if(st.year>2035)r.E35=null;if(traj)r.traj=Object.keys(TT).map(y=>({year:+y,T:TT[y]/n,E:EE[y]/n}));return r}
+ r.T/=n;r.E35/=n;r.E50/=n;r.health/=n;r.y15=yc>n/2?Math.round(r.y15/yc):null;r.yb=ycs.map(a=>a.length>n/2?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null);if(st.year>2035)r.E35=null;if(traj)r.traj=Object.keys(TT).map(y=>({year:+y,T:TT[y]/n,E:EE[y]/n}));return r}
 function ghostRun(seed){const g=newState(seed,true);g.dh=[{year:g.year,D:doughnut(g)}];while(!g.over){step(g);g.dh.push({year:g.year,D:doughnut(g)})}return g}
 return{CFG,REGIONS,RG,RULES,RU,TECHS,TC,STAGES,PROJ,PJ,newState,step,endYear,build,canBuild,costOf,slotsFree,setRule,toggleFund,researchCost,fossil,contrib,econ,taxRev,resolve,doughnut,ghostRun,forecast}})();
 </script>
@@ -718,13 +732,22 @@ const $=id=>document.getElementById(id);
 let G=null,view='long';
 const f1=x=>x.toFixed(1),f2=x=>x.toFixed(2),pct=x=>Math.round(x*100)+'%';
 function newGame(){if(typeof REV!=='undefined'&&REV){REV=null;$('review').hidden=true}const seed=(Date.now()%100000)|0;G={seed,st:S.newState(seed),gh:S.ghostRun(seed),notes:''};$('notes').value='';render()}
-function stats(){const st=G.st,b=CFG.cb0-st.cum;
- $('stats').innerHTML=`<div class="stat"><small>Year</small><span class="big">${Math.min(st.year,CFG.end)}</span></div>
+// The sticky bar: what you have left right now, and where this year's choices take it. Changes flash.
+let SPREV=null;
+function carbonNow(st){const B=[['1.5',CFG.cb0],['1.7',CFG.cb17],['2',CFG.cb20]];let k=B.findIndex(([,v])=>st.cum<v);if(k<0)k=2;return{k,lvl:B[k][0],left:B[k][1]-st.cum,spent:B.slice(0,k).map(b=>b[0])}}
+function stats(){const st=G.st,c=carbonNow(st),p=st.over?null:plan(),yOut=p?p.yb[c.k]:null,sn=supportNext(st).next,mn=st.over?null:moneyNext(st);
+ const vals={money:Math.round(st.money),y:yOut,sp:Math.round(sn),mn:mn==null?null:Math.round(mn)},same=SPREV&&SPREV.year===st.year;
+ const chip=(k,d,goodUp,fmt)=>same&&d?`<em class="dchip ${(d>0)===goodUp?'s':'o'}">${d>0?'+':'−'}${fmt(Math.abs(d))}</em>`:'';
+ const flash=k=>same&&SPREV[k]!==vals[k]?' pulse':'';
+ const cbSub=st.over?'':c.left<=0?'all three budgets spent':yOut?`your plan spends it by ${yOut}`:'your plan keeps it past 2050';
+ const cbLab=`<span class="lg">${c.lvl} °C carbon budget${c.spent.length?` <span class="spent">(${c.spent.map(x=>x+' °C').join(', ')} spent)</span>`:''}</span><span class="sh">${c.lvl} °C budget</span>`;
+ $('stats').innerHTML=`<div class="stat yr"><small>Year</small><span class="big">${Math.min(st.year,CFG.end)}</span></div>
  <div class="stat warm"><small>Warming</small><span class="big">${f2(st.T)} °C</span></div>
- <div class="stat"><small>1.5 °C carbon budget<button class="info" data-info="cbudget" aria-label="What is the carbon budget?">?</button></small><span class="big">${b>0?Math.round(b)+' Gt left':'spent'}</span></div>
- <div class="stat"><small>Budget</small><span class="big">$${Math.round(st.money)}bn</span></div>
- <div class="stat"><small>Public support<button class="info" data-info="support" aria-label="What is public support?">?</button></small><span class="big">${Math.round(st.mandate)}</span></div>
- <button class="primary" id="endyear" ${st.over||st.pending?'disabled':''}>3 · End ${Math.min(st.year,CFG.end)}</button>`}
+ <div class="stat${flash('y')}"><small>${cbLab}<button class="info" data-info="cbudget" aria-label="What is the carbon budget?">?</button></small><span class="big">${c.left>0?Math.round(c.left)+' Gt left':'spent'}</span><span class="sub">${cbSub}${same&&SPREV.y!==vals.y&&vals.y&&SPREV.y?` <em class="dchip ${vals.y>SPREV.y?'s':'o'}">${vals.y>SPREV.y?'+':'−'}${Math.abs(vals.y-SPREV.y)} yr</em>`:''}</span></div>
+ <div class="stat${flash('money')}"><small><span class="lg">Budget to spend</span><span class="sh">Budget</span><button class="info" data-info="money" aria-label="What is the budget?">?</button></small><span class="big">$${vals.money}bn${chip('money',same?vals.money-SPREV.money:0,true,v=>'$'+v+'bn')}</span><span class="sub">${mn==null?'':`next year about $${vals.mn}bn`}</span></div>
+ <div class="stat${flash('sp')}"><small><span class="lg">Public support</span><span class="sh">Support</span><button class="info" data-info="support" aria-label="What is public support?">?</button></small><span class="big">${Math.round(st.mandate)}</span><span class="sub">${st.over?'':`next year about ${vals.sp}`}${chip('sp',same?vals.sp-SPREV.sp:0,true,v=>v)}</span></div>
+ <button class="primary" id="endyear" ${st.over||st.pending?'disabled':''}><span class="lg">3 · </span>End ${Math.min(st.year,CFG.end)}</button>`;
+ SPREV={...vals,year:st.year}}
 function budget(){const st=G.st,n=nextInc(st),lvl=st.rules.price.lvl,rate=RU.price.fx[lvl].rate||0,nxt=moneyNext(st),inc=st.inc,
   sum=Math.round(n.contrib+n.tax+n.finance-n.pen),nextSummit=st.year+(5-((st.year+1)%5))%5;
  const row=(name,v,note,neg)=>`<li><span>${name}</span><b class="${neg?'o':''}">${neg?'−':''}$${Math.round(Math.abs(v))}bn</b><small>${note}</small></li>`;
@@ -771,8 +794,9 @@ function effectLine(P,st){const a=[];
 function projects(){const st=G.st;
  $('buildhint').textContent=`You have $${Math.round(st.money)}bn. Grid slots free: ${REGIONS.map(R=>`${R.name} ${S.slotsFree(st,R.id)}`).join(', ')}.`;
  $('projects').innerHTML=PROJ.map(P=>{const{cost,build}=S.costOf(st,P);
-  const btns=P.regions.map(rid=>{const why=S.canBuild(st,P.id,rid);return`<button data-build="${P.id}:${rid}" ${why?'disabled':''} title="${why}">${RG[rid].name}</button>`}).join('');
-  const why=P.regions.map(rid=>S.canBuild(st,P.id,rid)).find(w=>w&&w!=='Not available here'&&!w.startsWith('Needs $'))||'';
+  const local=w=>w.startsWith('No coal')?'no coal left':w.startsWith('Limit reached')?'limit reached':'';
+  const btns=P.regions.map(rid=>{const why=S.canBuild(st,P.id,rid),l=why&&local(why);return`<button class="rb" data-build="${P.id}:${rid}" ${why?'disabled':''} title="${why}">${RG[rid].name}${l?`<small>${l}</small>`:''}</button>`}).join('');
+  const why=P.regions.map(rid=>S.canBuild(st,P.id,rid)).find(w=>w&&w!=='Not available here'&&!w.startsWith('Needs $')&&!local(w))||'';
   return`<article class="panel card"><header><span>${P.sector}</span><span>$${cost}bn · ${build} yr to build</span></header><h3>${P.name}</h3><div class="nums">${effectLine(P,st)}</div>${projWedges(P)}<p>${P.catch}</p><div class="acts">${btns}${why?`<span class="why">${why}</span>`:''}</div></article>`}).join('');
  const mine=st.proj.map(p=>{const P=PJ[p.id];let s=st.year<p.done?`Building, ready ${p.done}`:'Running';if(p.fires&&st.year<p.done)s=`Regrowing after fire`;
   let x='';if(p.meth!=null)x=`reservoir methane ${p.meth.toFixed(2)} Gt/yr`;if(P.sink)x=`stored ${p.stored.toFixed(2)} Gt${p.fires?`, ${p.fires} fire${p.fires>1?'s':''}`:''}`;
@@ -1019,7 +1043,7 @@ function wedgeDelta(a,b){const out=[];a.D.outer.forEach((v,k)=>out.push({n:S.dou
 // ---------- Explanations and plan feedback
 const INFO={
  dough:['The doughnut','Your scorecard. The outer ring is nine planetary boundaries, the safe limits for Earth\'s climate, oceans, land, water and chemistry: a wedge growing outward means the world is overshooting that limit. The inner ring is four basics everyone needs: energy, food, health and income. A wedge growing inward means people in the poorer regions are going without. The green ring between them is the safe and just space. Aim to pull every wedge back into it. Outer numbers show overshoot, so lower is better; inner numbers show the share of people who have enough, so higher is better.',`Your choices reach the wedges along a few paths. Cutting CO₂ shrinks Climate and Acidification. Anything that slows warming, CO₂ or methane, also shrinks the warming wedges: ${WARMW}. Clean air helps Health, forests help Land, mini-grids help Energy access, and sea walls soften damage to Food and Income. The rings are connected: Freshwater, Biosphere, Acidification, N and P and Novel entities all feed the Food and Health shortfalls, and if either passes its crisis level, incomes fall fast. Energy access lifts incomes, and incomes set how much governments pay into your budget. Tap any wedge to see what moves it. After Kate Raworth's doughnut and the Stockholm Resilience Centre's planetary boundaries.`],
- cbudget:['Carbon budget','How much more CO₂ the world can release and still have an even chance of keeping warming under a given level. Every tonne emitted spends it, and only removing CO₂ from the air can give some back.','On 1 January 2027 about 87 billion tonnes are left for 1.5 °C: about two years at today\'s 42 billion tonnes a year. For 1.7 °C it\'s about 457, and for 2 °C about 1,007. Source: Indicators of Global Climate Change 2025.'],
+ cbudget:['Carbon budget','How much more CO₂ the world can release and still have an even chance of keeping warming under a given level. Every tonne emitted spends it, and only removing CO₂ from the air can give some back. When a budget is spent, warming doesn\'t jump straight away, but the world is now more likely than not to pass that level, every further tonne raises the peak, and coming back down needs years of net CO₂ removal. The bar then switches to the next budget: 1.7 °C, then 2 °C.','On 1 January 2027 about 87 billion tonnes are left for 1.5 °C: about two years at today\'s 42 billion tonnes a year. For 1.7 °C it\'s about 457, and for 2 °C about 1,007. Source: Indicators of Global Climate Change 2025.'],
  cprice:['Carbon tax','A tax on every tonne of CO₂ that companies and power plants release: $50 a tonne at Moderate, $100 at High. Coal, oil and gas become more expensive, so cleaner options win on price without you having to build them.','Governments return most of what it raises to households and businesses; 8% goes into your budget. Because it\'s charged per tonne, the revenue shrinks as emissions fall: a carbon tax that works earns less every year. It takes about two years to reach full effect as businesses adjust. Many countries already price carbon, through a tax or emissions trading.'],
  support:['Public support','How strongly people back your climate programme, from 0 to 100. Every rule in force uses some each year, and governments pay into your budget according to it: $150bn a year plus $3bn for every point.','It recovers by itself slowly, and rises with finished projects, cleaner air and climate disasters. It falls with wildfires, power-price spikes and protests. If it runs out, your most expensive rule is switched off.'],
  money:['Budget','Public money you can spend this year, in billions of US dollars. It comes from three places: government contributions, which rise and fall with public support ($150bn a year plus $3bn per point) and shrink when a food or health crisis drags incomes down; part of the carbon tax revenue, which shrinks as emissions fall; and climate finance agreed at each five-year summit, which grows when world emissions fall.','Research comes off the top: $30bn per technology when you start funding it, then again at the start of each year you keep it, so the budget you see is what you can spend on projects. Unspent money carries over, up to $600bn. A global recession can cut a year\'s budget.'],
