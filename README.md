@@ -44,4 +44,6 @@ Expected: with no action, warming ends near 2.06 °C in 2050; with a strong buil
 
 ## Licence
 
-The code doesn't have a licence yet. The data sources keep their own licences, listed above.
+- **Code:** MIT. See [LICENSE](LICENSE).
+- **Doughnut graphic:** the pixel doughnut in the prototype is adapted from Kate Raworth and Christian Guthier's Doughnut of social and planetary boundaries, so it is licensed CC BY-SA 4.0, not MIT.
+- **Data:** the source data and the files derived from it keep their own licences, listed under Data and credits above.
