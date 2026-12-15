@@ -1,0 +1,24 @@
+/* VOICE   the final game's calm, dark, science-first screens, drawn in plain shapes: a grey-box of the real layouts
+   IDEA    every screen of the v11 flow (top bar, planet, board, tile, research, policies, moments) on M0's sim and the hex rules
+   PICTURE the board and the doughnut stay the pictures; no paintings, flat colours only
+   COLOUR  the final palette: warm near-black, cream ink, amber for the one action, coral for overshoot, green for safe
+   TYPE    DM Sans for the interface, Lora for moments and headlines (stand-ins for the final's Manrope and Newsreader) */
+:root{color-scheme:dark;--bg:#110f0d;--bg2:#181512;--bg3:#211d19;--line:#2d2823;--line2:#4a4239;--ink:#efe7da;--mut:#a39a8c;--dim:#756c60;--amb:#f0b45a;--coral:#d9734f;--green:#86b06f;--blue:#4f8aa6;--top:84px}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 "DM Sans",system-ui,-apple-system,sans-serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button,select{font:inherit;color:var(--ink);background:none;border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer;min-height:40px}
+select{background:var(--bg2)}
+button:hover:not(:disabled){border-color:var(--line2)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
+button.pri{background:var(--amb);border-color:var(--amb);color:#20160a;font-weight:700}
+button.cream{background:#efe3cf;border-color:#efe3cf;color:#1a140d;font-weight:700}
+button:disabled{opacity:.42;cursor:not-allowed}
+.lab{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);font-weight:600}
+.serif{font-family:Lora,Georgia,serif;font-weight:500;letter-spacing:-.01em}
+.big{font-size:34px;font-weight:600;line-height:1.1;letter-spacing:-.01em}
+.coral{color:var(--coral)}.green{color:var(--green)}.amb{color:var(--amb)}.mut{color:var(--mut)}
+.sw{display:inline-block;width:7px;height:18px;border-radius:2px;vertical-align:-3px;margin-right:7px}
+p{margin:6px 0}
+#tip{position:fixed;z-index:60;background:#0d0b09;border:1px solid var(--line2);border-radius:8px;padding:8px 11px;font-size:12.5px;pointer-events:none;max-width:300px;box-shadow:0 6px 18px #000a}

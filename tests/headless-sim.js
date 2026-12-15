@@ -2,10 +2,11 @@
 // and syntax-checks the page's other scripts. Usage: node tests/headless-sim.js prototype/index.html
 const fs=require('fs');const html=fs.readFileSync(process.argv[2],'utf8');
 const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
-global.window={};eval(scripts[0]);const S=window.SIM;
+global.window={};eval(scripts[0]);const S=window.SIM;const TA=s=>{while(s.tip&&s.tip.ask.length)S.tipRespond(s,s.tip.ask[0],'none')};  // 11 Dec plan: tips ask for a response
+
 scripts.slice(1).forEach((sc,i)=>{try{new Function(sc)}catch(e){console.log("syntax error in script",i+1,e.message)}})
 function play(seed,plan){const st=S.newState(seed);let n=0;
- while(!st.over){plan(st);if(st.pending)S.resolve(st,st.pending.opts[0][1]);S.endYear(st);if(++n>40)break}
+ while(!st.over&&st.year<=2050){plan(st);if(st.pending)S.resolve(st,st.pending.opts[0][1]);(TA(st),S.endYear(st));if(++n>40)break}
  return st}
 const none=st=>{};
 const good=st=>{if(st.year===2027){S.setRule(st,'meth',1);S.setRule(st,'price',1);['storage','steel','dac'].forEach(t=>S.toggleFund(st,t))}
