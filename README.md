@@ -1,6 +1,6 @@
 # Half a Degree
 
-A pixel-art climate strategy game for people who like serious simulations. Each year you set a few rules, fund technologies and build projects around the world, then watch the Earth respond. You're scored on the doughnut of social and planetary boundaries, not just on temperature. The warming, the carbon budgets and the regional patterns come from real data (NASA GISTEMP v4 and IPCC AR6).
+Work in progress. A climate strategy game for people who like serious simulations. Each year you set a few rules, fund technologies and build projects around the world, then watch the Earth respond. You're scored on the doughnut of social and planetary boundaries, not just on temperature. The warming, the carbon budgets and the regional patterns come from real data (NASA GISTEMP v4 and IPCC AR6).
 
 Status: **M0 playable prototype**. It's one self-contained HTML page and needs no build step.
 
