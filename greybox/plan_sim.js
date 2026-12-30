@@ -162,10 +162,13 @@ function dacShare(st,p,y,ev){if(p.st==null){let u=h01((st.tb|0)^Math.imul((p.h==
   if(ev&&!st.ghost){const s=Math.round(100*storeFix(st,p.st)),w=p.h!=null?hexName(HEX[p.h]):RG[p.r].name;
    ev.push(p.st>=0.9?`The CO₂ store for the air capture plant on ${w} works: it takes in ${s}% of what was promised.`:p.st>0.2?`The CO₂ store for the air capture plant on ${w} falls short: wells clog and pressure builds, so it takes in only ${s}% of what was promised.`:`The CO₂ store for the air capture plant on ${w} fails: it takes in only ${s}% of what was promised.`)}}
  return storeFix(st,p.st)}
-// How much all the world's stores together can take in a year (30 Dec 2026): 0.37 Gt by 2030 if plans double and fail half as
-// often, and just under 600 Gt in total by 2100 (Kazlou, Cherp and Jewell 2024, Nature Climate Change 14:1047). A logistic
-// curve through those two; its 14 Gt ceiling is a game number. Generous, since it gives air capture every store there is.
-const storeCap=y=>14/(1+Math.exp(Math.log(14/0.37-1)-0.131*(y-2030)));
+// How much all the world's stores together can take in a year (30 Dec 2026, second pass). Twelve large stores have opened
+// since 1996, about one every two and a half years, and the most any of them has put away in a year is 2.7 Mt (Gorgon,
+// 2019); climate models would need a new one every four days for 25 years (ProPublica, 'False Promises', 25 Jun 2026).
+// The game allows one new store a month, each as good as that best year: about 30 times the pace so far. That pace is a
+// game number. It is far below the upper limit in Kazlou et al. 2024 (0.37 Gt a year by 2030, about 600 Gt by 2100).
+const STORES={mt:2.7,perYear:12,start:0.01};
+const storeCap=y=>STORES.start+Math.max(0,y-CFG.start)*STORES.perYear*STORES.mt/1000;
 // what one capture plant takes out a year, for a given share of its promise
 const dacOut=(st,p,s)=>PJ.dacp.remove*(p.m||1)*removeK(st)*s*2**Math.max(0,st.tech.dac.stage-1)*((p.h!=null&&nbClean(st,p.h,true))||st.reg[p.r].ciI<=0.7?1:0.4);
 // every plant open or being built, at today's output; unopened ones count at the average, so nothing is given away

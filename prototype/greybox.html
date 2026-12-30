@@ -510,7 +510,7 @@ const TECHS=[
  {id:'supergrid',lane:'grid',name:'Supergrids',stage:1,minY:[0,3,4,4],any:[['battery',3],['storage',3]],note:'Early adoption: neighbouring grids share power, so a clean grid pulls down a dirty neighbour\u2019s g/kWh (Power lens), and one more grid slot per region.'},
  {id:'protein',lane:'food',name:'Alternative proteins',stage:2,minY:[0,3,3,5],note:'Mature: its positive tipping point. Less land and methane from farming worldwide.'},
  {id:'steel',lane:'food',name:'Hydrogen green steel',stage:1,minY:[0,4,4,6],needs:['protein',2],note:'Early adoption or later: green steel plants can be built. Mature plus a plant or two: its positive tipping point, and steel decarbonises on its own.'},
- {id:'ccsmon',lane:'removal',name:'CO\u2082 storage monitoring',stage:1,minY:[0,2,3,3],note:'Checks what really stays underground. Few large stores have been built in thirty years, and most fell short of their promises, though the oil and gas industry long sold capture as a reason to keep burning. Early adoption: weathering and biochar count in full, and both removal tracks open. Mature: finds failing wells early, so air capture plants lose only half as much of what they promised.'},
+ {id:'ccsmon',lane:'removal',name:'CO\u2082 storage monitoring',stage:1,minY:[0,2,3,3],note:'Checks what really stays underground. Twelve large stores have opened in thirty years and most fell short, though the oil and gas industry long backed capture as a fix that lets the burning go on. At that scale it cannot stand in for cutting emissions. Early adoption: weathering and biochar count in full, and both removal tracks open. Mature: finds failing wells early, so air capture plants lose only half as much of what they promised.'},
  {id:'dac',lane:'removal',fork:'removal',name:'Direct air capture',stage:1,minY:[0,4,6,8],needs:['ccsmon',2],note:'One side of the removal fork: plants work on any hex, but need a clean grid and an underground store that works. More than half fall short of their promise, and you only find out once they run. Each later stage doubles their output.'},
  {id:'weather',lane:'removal',fork:'removal',name:'Enhanced weathering and biochar',stage:1,minY:[0,2,3,4],needs:['ccsmon',2],note:'The other side of the removal fork. Early adoption: weathering-and-biochar projects on farmland, cheaper and quicker than capture plants, but they take farmland and are harder to verify.'},
  {id:'remscale',lane:'removal',name:'Removal at scale',stage:0,minY:[3,3,4,4],any:[['dac',2],['weather',2]],note:'Early adoption: every removal project takes out twice as much. Mature: removal projects 30% cheaper.'},
@@ -624,7 +624,7 @@ function canBuild(st,pid,rid,i){const P=PJ[pid],{cost}=costOf(st,P,i);
  else if(!P.regions.includes(rid))return'Not available here';
  if(P.vre&&slotsFree(st,rid)<=0)return'Grid full here: build a grid upgrade first';
  if(P.needs&&st.tech[P.needs[0]].stage<P.needs[1])return`Needs ${TC[P.needs[0]].name.toLowerCase()} at ${STAGES[P.needs[1]].toLowerCase()}`;
- if(pid==='dacp'){const y=st.year+costOf(st,P,i).build,cap=storeCap(y);if(dacPlanned(st)>=cap)return`The world’s CO₂ stores can’t grow faster: room for ${cap.toFixed(1)} Gt a year by ${y}`}
+ if(pid==='dacp'){const y=st.year+costOf(st,P,i).build,cap=storeCap(y);if(dacPlanned(st)>=cap)return`CO₂ stores are full: even one new store a month makes room for only ${cap.toFixed(1)} Gt a year by ${y}`}
  if(P.id==='solar'&&st.solarBan)return'Solar paused this year';
  const n=st.proj.filter(p=>p.id===pid&&p.r===rid).length;
  if(i==null&&P.coalRetire&&n>=RG[rid].coal)return'No coal left to close here';
@@ -978,10 +978,13 @@ function dacShare(st,p,y,ev){if(p.st==null){let u=h01((st.tb|0)^Math.imul((p.h==
   if(ev&&!st.ghost){const s=Math.round(100*storeFix(st,p.st)),w=p.h!=null?hexName(HEX[p.h]):RG[p.r].name;
    ev.push(p.st>=0.9?`The CO₂ store for the air capture plant on ${w} works: it takes in ${s}% of what was promised.`:p.st>0.2?`The CO₂ store for the air capture plant on ${w} falls short: wells clog and pressure builds, so it takes in only ${s}% of what was promised.`:`The CO₂ store for the air capture plant on ${w} fails: it takes in only ${s}% of what was promised.`)}}
  return storeFix(st,p.st)}
-// How much all the world's stores together can take in a year (30 Dec 2026): 0.37 Gt by 2030 if plans double and fail half as
-// often, and just under 600 Gt in total by 2100 (Kazlou, Cherp and Jewell 2024, Nature Climate Change 14:1047). A logistic
-// curve through those two; its 14 Gt ceiling is a game number. Generous, since it gives air capture every store there is.
-const storeCap=y=>14/(1+Math.exp(Math.log(14/0.37-1)-0.131*(y-2030)));
+// How much all the world's stores together can take in a year (30 Dec 2026, second pass). Twelve large stores have opened
+// since 1996, about one every two and a half years, and the most any of them has put away in a year is 2.7 Mt (Gorgon,
+// 2019); climate models would need a new one every four days for 25 years (ProPublica, 'False Promises', 25 Jun 2026).
+// The game allows one new store a month, each as good as that best year: about 30 times the pace so far. That pace is a
+// game number. It is far below the upper limit in Kazlou et al. 2024 (0.37 Gt a year by 2030, about 600 Gt by 2100).
+const STORES={mt:2.7,perYear:12,start:0.01};
+const storeCap=y=>STORES.start+Math.max(0,y-CFG.start)*STORES.perYear*STORES.mt/1000;
 // what one capture plant takes out a year, for a given share of its promise
 const dacOut=(st,p,s)=>PJ.dacp.remove*(p.m||1)*removeK(st)*s*2**Math.max(0,st.tech.dac.stage-1)*((p.h!=null&&nbClean(st,p.h,true))||st.reg[p.r].ciI<=0.7?1:0.4);
 // every plant open or being built, at today's output; unopened ones count at the average, so nothing is given away
@@ -1134,7 +1137,7 @@ function step(st){
   if(P.landCut)landCut+=P.landCut*Math.min(1,(age+1)/P.ramp)*(p.m!=null?p.m:1);
   if(P.methCut)methCut+=P.methCut;
   if(p.id==='dacp')dacR+=dacOut(st,p,dacShare(st,p,y,ev));else if(P.remove)remove+=P.remove*(p.m||1)*removeK(st)*(st.tech.ccsmon.stage>=2?1:0.7)});
- const cap=storeCap(y);if(dacR>cap){if(!st.capFull&&!st.ghost)ev.push(`The world’s CO₂ stores are full for the year: capture plants could take ${dacR.toFixed(1)} Gt, but new stores can’t open fast enough to hold more than ${cap.toFixed(1)}.`);st.capFull=true;dacR=cap}else st.capFull=false;remove+=dacR;
+ const cap=storeCap(y);if(dacR>cap){if(!st.capFull&&!st.ghost)ev.push(`The world’s CO₂ stores are full: capture plants could take ${dacR.toFixed(1)} Gt this year, but even with a new store opening every month there is room for only ${cap.toFixed(1)}.`);st.capFull=true;dacR=cap}else st.capFull=false;remove+=dacR;
  REGIONS.forEach(R=>{const s=st.reg[R.id],b=B[R.id];s.E=Math.max(s.base*(store?0.05:0.15),s.base-b.cut);
   if(st.coop&&b.freshRetire&&b.retire>b.clean){if(R.id===st.coop.me)spikes++;ev.push(`Power prices spike in ${R.name}: coal closed faster than clean power was built.`)}});
  if(!st.coop){const t=k=>REGIONS.reduce((s,R)=>s+B[R.id][k],0);if(t('freshRetire')&&t('retire')>t('clean')){spikes++;ev.push('Power prices spike: coal closed faster than clean power was built.')}}
@@ -1917,7 +1920,7 @@ const SECTORS=[{id:'power',secs:['Power'],name:'Clean power',d:'Wind, solar, nuc
  {id:'meth',secs:['Methane'],name:'Methane',d:'Quick, cheap cuts at oil and gas fields'},
  {id:'homes',secs:['Buildings','Industry'],name:'Homes and industry',d:'Heat pumps, and green steel once its research is ready'},
  {id:'people',secs:['Access','Adaptation'],name:'People',d:'Power for people who have none, and sea walls for coastal cities'},
- {id:'removal',secs:['Removal'],name:'Carbon removal',d:'For what is left after deep cuts: capture plants with unproven stores, or rock dust and biochar on farmland'}];
+ {id:'removal',secs:['Removal'],name:'Carbon removal',d:'A small help after deep cuts: capture plants, which soon run out of places to store CO₂, or rock dust and biochar on farmland'}];
 function jobsLine(id,l){const st=G.st;if(!l)return'';const w=S.workers(st),mine=G.coop?[G.coop]:REGIONS.map(R=>R.id),sum=k=>mine.reduce((a,r)=>a+w[r][k],0),fmt=v=>v>=0.1?`${v.toFixed(1)} million`:`${Math.round(v*1000)} thousand`;
  if(id==='coal'){const c=sum('coal');return c>0.01?`<span class="coral">Jobs: about ${fmt(Math.min(c,0.05*S.WK.coal*Object.keys(st.work||{}).filter(i=>mine.includes(HEX[i].reg)&&st.work[i].coal>0.01).length))} coal workers a year lose their jobs</span>`:''}
  if(id==='eff'){const c=sum('eng');return c>0.01?`<span class="coral">Jobs: engine-plant workers lose about ${fmt(0.02*S.WK.eng*Object.keys(st.work||{}).filter(i=>mine.includes(HEX[i].reg)&&st.work[i].eng>0.01).length)} jobs a year</span>`:''}
@@ -2086,7 +2089,7 @@ function confirmCard(i){const st=G.st,P=PJ[PLACE],h=HEX[i],f=S.fitOf(PLACE,i,G.s
  if(f[0]===2&&mf>1)rows.push(['Ground','<span class="green">best ground, +25%</span>']);
  const tv=PLACE==='repair'?null:tileVal(PLACE,i);if(tv&&tv.co2&&(P.cut||P.sink||P.landCut||P.remove)){const L=P.cut||P.sink||P.landCut||P.remove,k=tv.v/L;if(PLACE!=='dacp'&&Math.abs(k-1)>0.01)rows.push(['Why this number',`<span class="mut">${f2(L)} Gt listed for an average spot${mf!==1&&P.id!=='protect'?` × ${f2(mf)} ground`:''}${P.id==='protect'?` × ${f2(mf)} (forest left to save here)`:''}${PWP(PLACE)?` × ${f2(pm)} local grid`:''}${!PWP(PLACE)&&Math.abs(k-mf)>0.01&&P.id!=='protect'?` × ${f2(k/(mf||1))} research and grid`:''} = <b>${f2(tv.v)} Gt</b></span>`])}
  rows.push(['Local warming',`<span>+${f1(hexLT(h,st.T))} °C here (world ${f2(st.T)} °C)${PLACE==='refor'||PLACE==='boreal'?'<span class="coral">: forests burn more often where it is hotter</span>':PLACE==='walls'?': hotter places flood more often':''}</span>`]);
- if(PLACE==='dacp'&&tv)rows.push(['Store',`<span class="amb">promised ${f2(tv.v/S.storeExp(st))} Gt, likely ${f2(tv.v)}: most big stores fall short</span>`],['World limit',`${f1(S.storeCap(st.year+yrs))} Gt a year by ${st.year+yrs}, ${f1(S.dacPlanned(st))} planned`]);
+ if(PLACE==='dacp'&&tv)rows.push(['Store',`<span class="amb">promised ${f2(tv.v/S.storeExp(st))} Gt, likely ${f2(tv.v)}: most big stores fall short</span>`],['World limit',`${f1(S.storeCap(st.year+yrs))} Gt a year by ${st.year+yrs}, ${f1(S.dacPlanned(st))} planned, at a new store a month`]);
  if(BEST.some(b=>b.i===i))rows.unshift(['','<b class="amb">★ One of the three best spots for this</b>']);
  if(gg!=null&&PWP(PLACE))rows.push(['Grid',`<span class="${pm>1.05?'green':pm<0.95?'coral':''}">${gg} g CO₂/kWh (${esc(S.GFROM[i])}): ${gridLine(PLACE,pm)}</span>`]);
  if(G.coop&&h.reg!==G.coop)rows.push(['Paid as',`<span class="amb">climate finance on ${RG[h.reg].name}'s land, +25%</span>`]);

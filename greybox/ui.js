@@ -502,7 +502,7 @@ const SECTORS=[{id:'power',secs:['Power'],name:'Clean power',d:'Wind, solar, nuc
  {id:'meth',secs:['Methane'],name:'Methane',d:'Quick, cheap cuts at oil and gas fields'},
  {id:'homes',secs:['Buildings','Industry'],name:'Homes and industry',d:'Heat pumps, and green steel once its research is ready'},
  {id:'people',secs:['Access','Adaptation'],name:'People',d:'Power for people who have none, and sea walls for coastal cities'},
- {id:'removal',secs:['Removal'],name:'Carbon removal',d:'For what is left after deep cuts: capture plants with unproven stores, or rock dust and biochar on farmland'}];
+ {id:'removal',secs:['Removal'],name:'Carbon removal',d:'A small help after deep cuts: capture plants, which soon run out of places to store CO₂, or rock dust and biochar on farmland'}];
 function jobsLine(id,l){const st=G.st;if(!l)return'';const w=S.workers(st),mine=G.coop?[G.coop]:REGIONS.map(R=>R.id),sum=k=>mine.reduce((a,r)=>a+w[r][k],0),fmt=v=>v>=0.1?`${v.toFixed(1)} million`:`${Math.round(v*1000)} thousand`;
  if(id==='coal'){const c=sum('coal');return c>0.01?`<span class="coral">Jobs: about ${fmt(Math.min(c,0.05*S.WK.coal*Object.keys(st.work||{}).filter(i=>mine.includes(HEX[i].reg)&&st.work[i].coal>0.01).length))} coal workers a year lose their jobs</span>`:''}
  if(id==='eff'){const c=sum('eng');return c>0.01?`<span class="coral">Jobs: engine-plant workers lose about ${fmt(0.02*S.WK.eng*Object.keys(st.work||{}).filter(i=>mine.includes(HEX[i].reg)&&st.work[i].eng>0.01).length)} jobs a year</span>`:''}
@@ -671,7 +671,7 @@ function confirmCard(i){const st=G.st,P=PJ[PLACE],h=HEX[i],f=S.fitOf(PLACE,i,G.s
  if(f[0]===2&&mf>1)rows.push(['Ground','<span class="green">best ground, +25%</span>']);
  const tv=PLACE==='repair'?null:tileVal(PLACE,i);if(tv&&tv.co2&&(P.cut||P.sink||P.landCut||P.remove)){const L=P.cut||P.sink||P.landCut||P.remove,k=tv.v/L;if(PLACE!=='dacp'&&Math.abs(k-1)>0.01)rows.push(['Why this number',`<span class="mut">${f2(L)} Gt listed for an average spot${mf!==1&&P.id!=='protect'?` × ${f2(mf)} ground`:''}${P.id==='protect'?` × ${f2(mf)} (forest left to save here)`:''}${PWP(PLACE)?` × ${f2(pm)} local grid`:''}${!PWP(PLACE)&&Math.abs(k-mf)>0.01&&P.id!=='protect'?` × ${f2(k/(mf||1))} research and grid`:''} = <b>${f2(tv.v)} Gt</b></span>`])}
  rows.push(['Local warming',`<span>+${f1(hexLT(h,st.T))} °C here (world ${f2(st.T)} °C)${PLACE==='refor'||PLACE==='boreal'?'<span class="coral">: forests burn more often where it is hotter</span>':PLACE==='walls'?': hotter places flood more often':''}</span>`]);
- if(PLACE==='dacp'&&tv)rows.push(['Store',`<span class="amb">promised ${f2(tv.v/S.storeExp(st))} Gt, likely ${f2(tv.v)}: most big stores fall short</span>`],['World limit',`${f1(S.storeCap(st.year+yrs))} Gt a year by ${st.year+yrs}, ${f1(S.dacPlanned(st))} planned`]);
+ if(PLACE==='dacp'&&tv)rows.push(['Store',`<span class="amb">promised ${f2(tv.v/S.storeExp(st))} Gt, likely ${f2(tv.v)}: most big stores fall short</span>`],['World limit',`${f1(S.storeCap(st.year+yrs))} Gt a year by ${st.year+yrs}, ${f1(S.dacPlanned(st))} planned, at a new store a month`]);
  if(BEST.some(b=>b.i===i))rows.unshift(['','<b class="amb">★ One of the three best spots for this</b>']);
  if(gg!=null&&PWP(PLACE))rows.push(['Grid',`<span class="${pm>1.05?'green':pm<0.95?'coral':''}">${gg} g CO₂/kWh (${esc(S.GFROM[i])}): ${gridLine(PLACE,pm)}</span>`]);
  if(G.coop&&h.reg!==G.coop)rows.push(['Paid as',`<span class="amb">climate finance on ${RG[h.reg].name}'s land, +25%</span>`]);

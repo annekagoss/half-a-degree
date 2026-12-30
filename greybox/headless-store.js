@@ -17,7 +17,7 @@ for(const mon of[2,3]){const all=[];for(let s=1;s<=N;s++){const w=world(s*7919,m
  console.log(`monitoring stage ${mon}: ${all.length} plants · works ${c(x=>x[0]>=0.9)} · short ${c(x=>x[0]>0.2&&x[0]<0.9)} · fails ${c(x=>x[0]<=0.2)} · average share before monitoring ${avg.toFixed(3)} (plan counts on ${exp.toFixed(3)})`);
  assert(Math.abs(avg-exp)<0.05,'the plan is not honest on average')}
 console.log(world(7919,2).evs.filter(e=>/CO₂ store for/.test(e)).join('\n'));let cum=0;for(let y=2027;y<=2100;y++)cum+=S.storeCap(y);console.log(`world storage limit: ${[2030,2050,2100].map(y=>y+' '+S.storeCap(y).toFixed(2)).join(', ')} Gt a year, ${Math.round(cum)} Gt in all to 2100`);
-assert(cum<=602&&Math.abs(S.storeCap(2030)-0.37)<0.001);
+assert(cum<100&&S.storeCap(2030)<0.37,'storage outruns one new store a month');
 // capture as the only plan: $400bn a year extra, four plants a turn wherever they are allowed, no cuts
 let T=0,E=0,M=6;for(let q=1;q<=M;q++){const st=S.newState(q*7919);let n=0;while(!st.over&&n++<200){st.money+=400;['ccsmon','dac'].forEach(t=>{if(!st.tech[t].funded)S.toggleFund(st,t)});
  for(let j=0;j<4;j++)for(const h of S.HEX)if(!S.canBuild(st,'dacp',null,h.i)){S.build(st,'dacp',null,h.i);break}
