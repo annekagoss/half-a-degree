@@ -148,6 +148,28 @@ function slotBonusR(st){const T=st.tech;return(T.smart.stage>=3?1:0)+(T.battery.
 const techOk=(st,T)=>{const n=T.needs?[T.needs]:T.any||[];if(!n.length)return true;return T.any?n.some(([id,s])=>st.tech[id].stage>=s):n.every(([id,s])=>st.tech[id].stage>=s)};
 const techNeedText=T=>{const n=T.needs?[T.needs]:T.any||[];return n.map(([id,s])=>`${TC[id].name.toLowerCase()} at ${STAGES[s].toLowerCase()}`).join(T.any?' or ':' and ')};
 const cropK=st=>st.tech.crops?(st.tech.crops.stage>=3?0.5:st.tech.crops.stage>=2?0.6:1):1;
+// CO₂ storage falls short (30 Dec 2026). Air capture plants depend on an underground store, and each plant's store is drawn
+// when it opens. Odds follow the record of large storage projects: 12 built in three decades, at least 7 of them
+// underperforming or failed (ProPublica, 21 Nov 2026). The shares within each group are game numbers. That record is
+// mostly CO₂ from gas processing, so for air capture it stands in as the best evidence on the storage half.
+// The draw uses st.tb, which each forecast run replaces, so a forecast shows the spread and never the real result.
+const STORE=[[5/12,0.9,1],[5/12,0.3,0.8],[2/12,0,0.2]]; // [odds, lowest share, highest share of the promise]
+const STOREAVG=STORE.reduce((s,[o,a,b])=>s+o*(a+b)/2,0);
+const storeFix=(st,s)=>st.tech.ccsmon.stage>=3?(1+s)/2:s; // mature monitoring wins back half of what is lost
+const storeExp=st=>storeFix(st,STOREAVG);
+function dacShare(st,p,y,ev){if(p.st==null){let u=h01((st.tb|0)^Math.imul((p.h==null?0:p.h)+31,0x27D4EB2F)^Math.imul(p.y,0x165667B1));
+  for(const[o,a,b]of STORE){if(u<o||a===0){p.st=a+(b-a)*Math.min(1,u/o);break}u-=o}
+  if(ev&&!st.ghost){const s=Math.round(100*storeFix(st,p.st)),w=p.h!=null?hexName(HEX[p.h]):RG[p.r].name;
+   ev.push(p.st>=0.9?`The CO₂ store for the air capture plant on ${w} works: it takes in ${s}% of what was promised.`:p.st>0.2?`The CO₂ store for the air capture plant on ${w} falls short: wells clog and pressure builds, so it takes in only ${s}% of what was promised.`:`The CO₂ store for the air capture plant on ${w} fails: it takes in only ${s}% of what was promised.`)}}
+ return storeFix(st,p.st)}
+// How much all the world's stores together can take in a year (30 Dec 2026): 0.37 Gt by 2030 if plans double and fail half as
+// often, and just under 600 Gt in total by 2100 (Kazlou, Cherp and Jewell 2024, Nature Climate Change 14:1047). A logistic
+// curve through those two; its 14 Gt ceiling is a game number. Generous, since it gives air capture every store there is.
+const storeCap=y=>14/(1+Math.exp(Math.log(14/0.37-1)-0.131*(y-2030)));
+// what one capture plant takes out a year, for a given share of its promise
+const dacOut=(st,p,s)=>PJ.dacp.remove*(p.m||1)*removeK(st)*s*2**Math.max(0,st.tech.dac.stage-1)*((p.h!=null&&nbClean(st,p.h,true))||st.reg[p.r].ciI<=0.7?1:0.4);
+// every plant open or being built, at today's output; unopened ones count at the average, so nothing is given away
+const dacPlanned=st=>st.proj.filter(p=>p.id==='dacp').reduce((s,p)=>s+dacOut(st,p,p.st==null?storeExp(st):storeFix(st,p.st)),0);
 const removeK=st=>(st.tech.remscale&&st.tech.remscale.stage>=2?2:1);
 // Labs: several can work on one track. Each extra lab adds half a year of progress a year (so two labs clear a
 // stage's minimum years 1.5 times as fast) and raises the yearly chance of passing the stage (1 − 0.65^labs). Each

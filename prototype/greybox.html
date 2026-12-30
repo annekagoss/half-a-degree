@@ -510,8 +510,8 @@ const TECHS=[
  {id:'supergrid',lane:'grid',name:'Supergrids',stage:1,minY:[0,3,4,4],any:[['battery',3],['storage',3]],note:'Early adoption: neighbouring grids share power, so a clean grid pulls down a dirty neighbour\u2019s g/kWh (Power lens), and one more grid slot per region.'},
  {id:'protein',lane:'food',name:'Alternative proteins',stage:2,minY:[0,3,3,5],note:'Mature: its positive tipping point. Less land and methane from farming worldwide.'},
  {id:'steel',lane:'food',name:'Hydrogen green steel',stage:1,minY:[0,4,4,6],needs:['protein',2],note:'Early adoption or later: green steel plants can be built. Mature plus a plant or two: its positive tipping point, and steel decarbonises on its own.'},
- {id:'ccsmon',lane:'removal',name:'CO\u2082 storage monitoring',stage:1,minY:[0,2,3,3],note:'Early adoption: removal is properly verified, so weathering and biochar count in full. Opens both removal tracks.'},
- {id:'dac',lane:'removal',fork:'removal',name:'Direct air capture',stage:1,minY:[0,4,6,8],needs:['ccsmon',2],note:'One side of the removal fork: plants work on any hex and store CO\u2082 for good, but need a clean grid. Each later stage doubles their output.'},
+ {id:'ccsmon',lane:'removal',name:'CO\u2082 storage monitoring',stage:1,minY:[0,2,3,3],note:'Checks what really stays underground. Few large stores have been built in thirty years, and most fell short of their promises, though the oil and gas industry long sold capture as a reason to keep burning. Early adoption: weathering and biochar count in full, and both removal tracks open. Mature: finds failing wells early, so air capture plants lose only half as much of what they promised.'},
+ {id:'dac',lane:'removal',fork:'removal',name:'Direct air capture',stage:1,minY:[0,4,6,8],needs:['ccsmon',2],note:'One side of the removal fork: plants work on any hex, but need a clean grid and an underground store that works. More than half fall short of their promise, and you only find out once they run. Each later stage doubles their output.'},
  {id:'weather',lane:'removal',fork:'removal',name:'Enhanced weathering and biochar',stage:1,minY:[0,2,3,4],needs:['ccsmon',2],note:'The other side of the removal fork. Early adoption: weathering-and-biochar projects on farmland, cheaper and quicker than capture plants, but they take farmland and are harder to verify.'},
  {id:'remscale',lane:'removal',name:'Removal at scale',stage:0,minY:[3,3,4,4],any:[['dac',2],['weather',2]],note:'Early adoption: every removal project takes out twice as much. Mature: removal projects 30% cheaper.'},
  {id:'monitor',lane:'earth',name:'Ocean and ice monitoring',stage:1,minY:[0,2,3,3],note:'Early adoption: the tipping ranges on the bar narrow halfway toward this world\u2019s real thresholds. Mature: 80% of the way.'},
@@ -540,6 +540,7 @@ const PROJ=[
  {id:'repair',name:'Repair storm or fire damage',sector:'Adaptation',cost:10,build:1,upfront:0,repair:1,regions:['north','petro','rising'],catch:'Clears flood or fire damage on one hex and wins back support. Cuts no emissions, and doesn’t count against one project per hex.'}];
 PROJ.splice(PROJ.findIndex(p=>p.id==='dacp')+1,0,{id:'weathp',max:5,name:'Enhanced weathering and biochar',sector:'Removal',cost:50,build:2,upfront:0.01,remove:0.06,needs:['weather',2],regions:['rising','north','petro'],catch:'Rock dust and biochar spread on farmland lock CO\u2082 away. Cheaper and quicker than capture plants, but it takes farmland (Food) and counts at 70% until CO\u2082 storage monitoring is at early adoption.'});
 PROJ.splice(PROJ.findIndex(p=>p.id==='nuclear')+1,0,{id:'fusionp',max:4,name:'Fusion power plant, 50 GW',sector:'Power',cost:250,build:6,upfront:0.03,cut:0.4,needs:['fusion',3],regions:['north','rising','petro'],catch:'Firm clean power from fusion, once the moonshot comes in.'});
+PROJ.find(p=>p.id==='dacp').catch='Can only mop up what is left after deep cuts. It needs a lot of clean power, and the CO\u2082 store may take in far less than promised: you find out once it runs. Output doubles with each later tech stage.';
 const PJ=Object.fromEntries(PROJ.map(p=>[p.id,p]));
 // ---- grey-box: hexes are places to build (hex rules doc, 6 Dec 2026). The sim still counts by region;
 // the hex sets how well a project works and what its neighbours do to it.
@@ -623,6 +624,7 @@ function canBuild(st,pid,rid,i){const P=PJ[pid],{cost}=costOf(st,P,i);
  else if(!P.regions.includes(rid))return'Not available here';
  if(P.vre&&slotsFree(st,rid)<=0)return'Grid full here: build a grid upgrade first';
  if(P.needs&&st.tech[P.needs[0]].stage<P.needs[1])return`Needs ${TC[P.needs[0]].name.toLowerCase()} at ${STAGES[P.needs[1]].toLowerCase()}`;
+ if(pid==='dacp'){const y=st.year+costOf(st,P,i).build,cap=storeCap(y);if(dacPlanned(st)>=cap)return`The world’s CO₂ stores can’t grow faster: room for ${cap.toFixed(1)} Gt a year by ${y}`}
  if(P.id==='solar'&&st.solarBan)return'Solar paused this year';
  const n=st.proj.filter(p=>p.id===pid&&p.r===rid).length;
  if(i==null&&P.coalRetire&&n>=RG[rid].coal)return'No coal left to close here';
@@ -962,6 +964,28 @@ function slotBonusR(st){const T=st.tech;return(T.smart.stage>=3?1:0)+(T.battery.
 const techOk=(st,T)=>{const n=T.needs?[T.needs]:T.any||[];if(!n.length)return true;return T.any?n.some(([id,s])=>st.tech[id].stage>=s):n.every(([id,s])=>st.tech[id].stage>=s)};
 const techNeedText=T=>{const n=T.needs?[T.needs]:T.any||[];return n.map(([id,s])=>`${TC[id].name.toLowerCase()} at ${STAGES[s].toLowerCase()}`).join(T.any?' or ':' and ')};
 const cropK=st=>st.tech.crops?(st.tech.crops.stage>=3?0.5:st.tech.crops.stage>=2?0.6:1):1;
+// CO₂ storage falls short (30 Dec 2026). Air capture plants depend on an underground store, and each plant's store is drawn
+// when it opens. Odds follow the record of large storage projects: 12 built in three decades, at least 7 of them
+// underperforming or failed (ProPublica, 21 Nov 2026). The shares within each group are game numbers. That record is
+// mostly CO₂ from gas processing, so for air capture it stands in as the best evidence on the storage half.
+// The draw uses st.tb, which each forecast run replaces, so a forecast shows the spread and never the real result.
+const STORE=[[5/12,0.9,1],[5/12,0.3,0.8],[2/12,0,0.2]]; // [odds, lowest share, highest share of the promise]
+const STOREAVG=STORE.reduce((s,[o,a,b])=>s+o*(a+b)/2,0);
+const storeFix=(st,s)=>st.tech.ccsmon.stage>=3?(1+s)/2:s; // mature monitoring wins back half of what is lost
+const storeExp=st=>storeFix(st,STOREAVG);
+function dacShare(st,p,y,ev){if(p.st==null){let u=h01((st.tb|0)^Math.imul((p.h==null?0:p.h)+31,0x27D4EB2F)^Math.imul(p.y,0x165667B1));
+  for(const[o,a,b]of STORE){if(u<o||a===0){p.st=a+(b-a)*Math.min(1,u/o);break}u-=o}
+  if(ev&&!st.ghost){const s=Math.round(100*storeFix(st,p.st)),w=p.h!=null?hexName(HEX[p.h]):RG[p.r].name;
+   ev.push(p.st>=0.9?`The CO₂ store for the air capture plant on ${w} works: it takes in ${s}% of what was promised.`:p.st>0.2?`The CO₂ store for the air capture plant on ${w} falls short: wells clog and pressure builds, so it takes in only ${s}% of what was promised.`:`The CO₂ store for the air capture plant on ${w} fails: it takes in only ${s}% of what was promised.`)}}
+ return storeFix(st,p.st)}
+// How much all the world's stores together can take in a year (30 Dec 2026): 0.37 Gt by 2030 if plans double and fail half as
+// often, and just under 600 Gt in total by 2100 (Kazlou, Cherp and Jewell 2024, Nature Climate Change 14:1047). A logistic
+// curve through those two; its 14 Gt ceiling is a game number. Generous, since it gives air capture every store there is.
+const storeCap=y=>14/(1+Math.exp(Math.log(14/0.37-1)-0.131*(y-2030)));
+// what one capture plant takes out a year, for a given share of its promise
+const dacOut=(st,p,s)=>PJ.dacp.remove*(p.m||1)*removeK(st)*s*2**Math.max(0,st.tech.dac.stage-1)*((p.h!=null&&nbClean(st,p.h,true))||st.reg[p.r].ciI<=0.7?1:0.4);
+// every plant open or being built, at today's output; unopened ones count at the average, so nothing is given away
+const dacPlanned=st=>st.proj.filter(p=>p.id==='dacp').reduce((s,p)=>s+dacOut(st,p,p.st==null?storeExp(st):storeFix(st,p.st)),0);
 const removeK=st=>(st.tech.remscale&&st.tech.remscale.stage>=2?2:1);
 // Labs: several can work on one track. Each extra lab adds half a year of progress a year (so two labs clear a
 // stage's minimum years 1.5 times as fast) and raises the yearly chance of passing the stage (1 − 0.65^labs). Each
@@ -1084,7 +1108,7 @@ function step(st){
  const y=st.year,ev=[],prevE=st.E,HE=[];st.hexEv=HE;st.solarMult=1;st.solarBan=false;if(st.coop)coopAct(st,ev);
  TECHS.forEach((T,ti)=>{const t=st.tech[T.id];if(t.stage>=3){t.funded=false;t.n=0;return}t.yrs+=1+0.5*Math.max(0,(t.funded?t.n||1:0)-1);
   if(t.yrs>=T.minY[t.stage]){const nl=t.n||1,p=T.speculative?(t.funded?1-Math.pow(0.88,nl):0.01):T.solo?(t.funded?1-Math.pow(0.65,nl):0.01):!t.funded&&!techOk(st,T)?0:(t.funded?1-Math.pow(0.65,nl):0.12);if(h01((st.tb|0)^Math.imul(ti+1,0x9E3779B1)^Math.imul(st.year,0x85EBCA6B))<p){t.stage++;t.yrs=0;if(!st.ghost)ev.push(`${T.name} reaches ${STAGES[t.stage].toLowerCase()}.`)}}});
- const myK=st.coop?st.coop.reg[st.coop.me].eshare:1;let methCut=myK*(rfx(st,'meth','meth',y)+rfx(st,'fert','n2o',y))+(st.tech.protein.stage>=3?0.001:0),unmask=0,extra=0,sink=0,remove=0,landCut=0,albedo=0,jobs=0,burned=0,spikes=0;
+ const myK=st.coop?st.coop.reg[st.coop.me].eshare:1;let methCut=myK*(rfx(st,'meth','meth',y)+rfx(st,'fert','n2o',y))+(st.tech.protein.stage>=3?0.001:0),unmask=0,extra=0,sink=0,remove=0,dacR=0,landCut=0,albedo=0,jobs=0,burned=0,spikes=0;
  const airOn=st.rules.air.lvl&&y-st.rules.air.since<12,store=st.tech.storage.stage>=3;
  const B={};
  REGIONS.forEach(R=>{const s=st.reg[R.id],mine=!st.coop||R.id===st.coop.me?1:0;let g=R.g+mine*rfx(st,'price','g',y),ei=R.ei+mine*rfx(st,'eff','ei',y),ci=R.ci+mine*rfx(st,'price','ci',y)-(store?0.005:0)-(mine?0:0.012*st.coop.reg[R.id].commit);ei+=posFx(st,'ei');ci+=posFx(st,'ci');if(y>2050)g*=GSLOW;
@@ -1109,7 +1133,8 @@ function step(st){
     if(p.h!=null){HE.push({h:p.h,k:'fire'});st.proj.forEach(q=>{if(q!==p&&q.h!=null&&PJ[q.id].sink&&y>=q.done&&q.burnY!==y&&HEX[p.h].nb.includes(q.h)&&rand(st)<0.35){const r2=0.5*q.stored;extra+=r2;q.stored-=r2;q.done=y+1;q.fires++;q.burnY=y;burned++;HE.push({h:q.h,k:'fire'});ev.push(`The fire spreads to the ${PJ[q.id].name.toLowerCase()} next door, releasing ${r2.toFixed(2)} Gt.`)}})}}}
   if(P.landCut)landCut+=P.landCut*Math.min(1,(age+1)/P.ramp)*(p.m!=null?p.m:1);
   if(P.methCut)methCut+=P.methCut;
-  if(P.remove)remove+=P.remove*(p.m||1)*removeK(st)*(p.id==='dacp'?2**Math.max(0,st.tech.dac.stage-1)*((p.h!=null&&nbClean(st,p.h,true))||st.reg[p.r].ciI<=0.7?1:0.4):(st.tech.ccsmon.stage>=2?1:0.7))});
+  if(p.id==='dacp')dacR+=dacOut(st,p,dacShare(st,p,y,ev));else if(P.remove)remove+=P.remove*(p.m||1)*removeK(st)*(st.tech.ccsmon.stage>=2?1:0.7)});
+ const cap=storeCap(y);if(dacR>cap){if(!st.capFull&&!st.ghost)ev.push(`The world’s CO₂ stores are full for the year: capture plants could take ${dacR.toFixed(1)} Gt, but new stores can’t open fast enough to hold more than ${cap.toFixed(1)}.`);st.capFull=true;dacR=cap}else st.capFull=false;remove+=dacR;
  REGIONS.forEach(R=>{const s=st.reg[R.id],b=B[R.id];s.E=Math.max(s.base*(store?0.05:0.15),s.base-b.cut);
   if(st.coop&&b.freshRetire&&b.retire>b.clean){if(R.id===st.coop.me)spikes++;ev.push(`Power prices spike in ${R.name}: coal closed faster than clean power was built.`)}});
  if(!st.coop){const t=k=>REGIONS.reduce((s,R)=>s+B[R.id][k],0);if(t('freshRetire')&&t('retire')>t('clean')){spikes++;ev.push('Power prices spike: coal closed faster than clean power was built.')}}
@@ -1184,7 +1209,7 @@ function forecast(st,mutate,n,traj,hz){n=n||8;hz=hz||(st.year>2050?CFG.end:2050)
  r.T/=n;r.E35/=n;r.E50/=n;r.health/=n;r.y15=yc>n/2?Math.round(r.y15/yc):null;r.yb=ycs.map(a=>a.length>n/2?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null);if(st.year>2035)r.E35=null;
  Object.values(r.tips).forEach(q=>{q.ys.sort((a,b)=>a-b);q.y=q.ys[Math.floor(q.ys.length/2)]});if(traj)r.traj=Object.keys(TT).map(y=>({year:+y,T:TT[y]/n,E:EE[y]/n,cum:CC[y]/n,F:FF[y]/n}));return r}
 function ghostRun(seed){const g=newState(seed,true);g.dh=[{year:g.year,D:doughnut(g)}];while(!g.over){step(g);g.dh.push({year:g.year,D:doughnut(g)})}return g}
-return{CHAPTERS,chapterOf,MILES,winFree,setOrder,fossilE,FOSSIL_DEATHS,CLEANPOWER,coalGone,setLabs,labsUsed,LICENSABLE,nbClean,removeK,floodExtra,COASTCITY,TIPEL,TEL,TIPHEX,tipRange,tipOpts,tipRespond,tipped,POSTIP,learn,LRN,STAGEF,slotBonusR,techOk,techNeedText,turnLen,regOf,DEEP,cropK,GROSS0,gridG,powerMult,GBASE,GFROM,GWORLD,worldSlotsFree,supportBase,workers,jobsPreview,initWork,fundCost,WK,setupCoop,rollWorld,regionTraits,coopShare,aiPlan,CFG,REGIONS,RG,RULES,RU,TECHS,TC,STAGES,PROJ,PJ,newState,step,endYear,build,canBuild,costOf,slotsFree,setRule,toggleFund,researchCost,fossil,contrib,econ,taxRev,resolve,doughnut,ghostRun,forecast,HEX,GN,fitOf,nbMods,occupied,hexName,hexMult,FITM,FOREST,CLEAN}})();
+return{CHAPTERS,chapterOf,MILES,winFree,setOrder,fossilE,FOSSIL_DEATHS,CLEANPOWER,coalGone,setLabs,labsUsed,LICENSABLE,nbClean,dacShare,storeExp,storeCap,dacPlanned,removeK,floodExtra,COASTCITY,TIPEL,TEL,TIPHEX,tipRange,tipOpts,tipRespond,tipped,POSTIP,learn,LRN,STAGEF,slotBonusR,techOk,techNeedText,turnLen,regOf,DEEP,cropK,GROSS0,gridG,powerMult,GBASE,GFROM,GWORLD,worldSlotsFree,supportBase,workers,jobsPreview,initWork,fundCost,WK,setupCoop,rollWorld,regionTraits,coopShare,aiPlan,CFG,REGIONS,RG,RULES,RU,TECHS,TC,STAGES,PROJ,PJ,newState,step,endYear,build,canBuild,costOf,slotsFree,setRule,toggleFund,researchCost,fossil,contrib,econ,taxRev,resolve,doughnut,ghostRun,forecast,HEX,GN,fitOf,nbMods,occupied,hexName,hexMult,FITM,FOREST,CLEAN}})();
 </script>
 <script>
 // Paste the output of tools/build_pattern.py here: {source:'…', data:'<contents of the .b64 file>'}
@@ -1608,7 +1633,7 @@ function tileVal(pid,i){const st=G.st,P=PJ[pid],h=HEX[i],m=S.hexMult(pid,i,st);
  if(PWP(pid))return{v:P.cut*m*S.powerMult(st,pid,i),u:'Gt',co2:1};
  if(pid==='protect')return{v:P.landCut*m,u:'Gt',co2:1};
  if(P.sink)return{v:P.sink*m,u:'Gt',co2:1};
- if(pid==='dacp'){const r=S.regOf(i);return{v:P.remove*m*S.removeK(st)*2**Math.max(0,st.tech.dac.stage-1)*(S.nbClean(st,i,true)||(r&&st.reg[r].ciI<=0.7)?1:0.4),u:'Gt',co2:1}}
+ if(pid==='dacp'){const r=S.regOf(i);return{v:P.remove*m*S.storeExp(st)*S.removeK(st)*2**Math.max(0,st.tech.dac.stage-1)*(S.nbClean(st,i,true)||(r&&st.reg[r].ciI<=0.7)?1:0.4),u:'Gt',co2:1}}
  if(pid==='weathp')return{v:P.remove*m*S.removeK(st)*(st.tech.ccsmon.stage>=2?1:0.7),u:'Gt',co2:1};
  if(P.cut)return{v:P.cut*(m||1),u:'Gt',co2:1};
  if(pid==='walls'){const cs=[i,...h.nb].filter(j=>S.COASTCITY.includes(j)),o=cs.reduce((a,j)=>a+0.01+0.04*Math.max(0,HEX[j].k*st.T-1.3)+S.floodExtra(st,j),0);return{v:o*100,u:'% floods',pct:1}}
@@ -1750,7 +1775,7 @@ function tile(){const st=G.st,h=HEX[TILE],T=TW?Math.max(2,st.T):st.T,lt=hexLT(h,
  const gs=!h.reg?null:G.coop?{used:st.proj.filter(q=>q.r===h.reg&&PJ[q.id].vre).length,free:S.slotsFree(st,h.reg)}:(s=>({used:s.used,free:s.tot-s.used}))(slots(st)),gg=S.gridG(st,TILE);
  // build here
  let build='';
- if(p){const P=PJ[p.id];build=`<div class="lab">On this hex</div><div class="onhex"><b>${P.name}</b><div class="bnotes">${st.year<p.done?(p.fires?'Regrowing after a fire, ':'Building, ')+'ready '+p.done:'Running since '+p.done}${S.fitOf(p.id,TILE,G.st)[0]===2&&p.id!=='protect'?' · best ground, +25%':''}${p.g!=null&&PWP(p.id)?` · built on a ${p.g} g grid`:''}${p.id==='protect'?` · cuts ${f2(P.landCut*p.m)} Gt a year of land emissions`:''}${P.sink?` · ${f2(p.stored)} Gt stored`:''}</div><p class="bnotes">One project per hex.</p></div>`}
+ if(p){const P=PJ[p.id];build=`<div class="lab">On this hex</div><div class="onhex"><b>${P.name}</b><div class="bnotes">${st.year<p.done?(p.fires?'Regrowing after a fire, ':'Building, ')+'ready '+p.done:'Running since '+p.done}${S.fitOf(p.id,TILE,G.st)[0]===2&&p.id!=='protect'?' · best ground, +25%':''}${p.g!=null&&PWP(p.id)?` · built on a ${p.g} g grid`:''}${p.id==='protect'?` · cuts ${f2(P.landCut*p.m)} Gt a year of land emissions`:''}${P.sink?` · ${f2(p.stored)} Gt stored`:''}${p.id==='dacp'?(p.st!=null?` · its CO₂ store takes in ${Math.round(100*S.dacShare(st,p))}% of what was promised`:' · its CO₂ store is unproven until it runs'):''}</div><p class="bnotes">One project per hex.</p></div>`}
  else if(!h.reg&&!S.DEEP.has(TILE))build=`<div class="lab">Nothing to build here</div><p class="mut">${G.coop?'This hex is outside the three regions.':'Nothing can be built on ice or open ocean.'}</p>`;
  else{const fit=PROJ.filter(P=>S.fitOf(P.id,TILE,G.st)[0]).sort((a,b)=>S.fitOf(b.id,TILE,G.st)[0]-S.fitOf(a.id,TILE,G.st)[0]);
   build=`<div class="lab">Could go here</div><p style="margin:8px 0 0;font-size:14.5px">${fit.length?fit.map(P=>`${esc(P.name.split(',')[0])}${S.fitOf(P.id,TILE,G.st)[0]===2?' <span class="amb">(best ground)</span>':''}`).join(' · '):'Nothing fits this ground.'}</p>${gg!=null&&fit.some(P=>PWP(P.id))?`<p class="bnotes" style="margin-top:8px">${gridNote(TILE)}</p>`:''}<p class="bnotes" style="margin-top:10px">To build, choose <b>3 Build</b> at the top and pick a project first. Then the board shows where it can go.</p>`}
@@ -1892,7 +1917,7 @@ const SECTORS=[{id:'power',secs:['Power'],name:'Clean power',d:'Wind, solar, nuc
  {id:'meth',secs:['Methane'],name:'Methane',d:'Quick, cheap cuts at oil and gas fields'},
  {id:'homes',secs:['Buildings','Industry'],name:'Homes and industry',d:'Heat pumps, and green steel once its research is ready'},
  {id:'people',secs:['Access','Adaptation'],name:'People',d:'Power for people who have none, and sea walls for coastal cities'},
- {id:'removal',secs:['Removal'],name:'Carbon removal',d:'Capture plants, or rock dust and biochar on farmland'}];
+ {id:'removal',secs:['Removal'],name:'Carbon removal',d:'For what is left after deep cuts: capture plants with unproven stores, or rock dust and biochar on farmland'}];
 function jobsLine(id,l){const st=G.st;if(!l)return'';const w=S.workers(st),mine=G.coop?[G.coop]:REGIONS.map(R=>R.id),sum=k=>mine.reduce((a,r)=>a+w[r][k],0),fmt=v=>v>=0.1?`${v.toFixed(1)} million`:`${Math.round(v*1000)} thousand`;
  if(id==='coal'){const c=sum('coal');return c>0.01?`<span class="coral">Jobs: about ${fmt(Math.min(c,0.05*S.WK.coal*Object.keys(st.work||{}).filter(i=>mine.includes(HEX[i].reg)&&st.work[i].coal>0.01).length))} coal workers a year lose their jobs</span>`:''}
  if(id==='eff'){const c=sum('eng');return c>0.01?`<span class="coral">Jobs: engine-plant workers lose about ${fmt(0.02*S.WK.eng*Object.keys(st.work||{}).filter(i=>mine.includes(HEX[i].reg)&&st.work[i].eng>0.01).length)} jobs a year</span>`:''}
@@ -2049,7 +2074,7 @@ function placeBar(){const b=$('placebar');if(!PLACE||TAB!=='board'){b.hidden=tru
  b.innerHTML=`<span><b>${P.name}</b> · $${S.costOf(G.st,P,null).cost}bn · ${P.build} yr${P.build>1?'s':''}<br><span class="mut">Tap a lit hex: ${ps.ok} place${ps.ok===1?'':'s'} you can use. ${t0&&t0.co2?`Numbers: Gt CO₂ a year in that spot. The ${f2(P.cut||P.sink||P.landCut||P.remove)} Gt in the project list is for an average spot; ${PWP(PLACE)?'here it is scaled by the ground and the local grid':'here it is scaled by the ground'}.`:t0&&t0.pct?'Numbers: the chance a year that storms flood the cities this would guard.':ps.best?'Brighter = best ground (+25%).':''}</span>${!BEST.length&&ps.ok>1&&PLACE!=='repair'?' Every open spot does the same for this one.':''}${BEST.length?`<span class="bsp">${BEST.map(b=>`<button data-g="pick:${b.i}">★ ${tvTxt(b.t)}${b.t.v!=null&&!b.t.pct?' '+b.t.u:''} · ${esc(HEX[b.i].name||S.GFROM[b.i]||hexTitle(HEX[b.i]))}</button>`).join('')}</span>`:''}</span><span class="pbb">${n?`<button class="pri" data-g="placeDone">Done · ${n} built</button>`:''}<button data-g="placeCancel">${n?'Back':'Cancel'}</button></span>${orderRow(PLACE)}`;b.hidden=false}
 // building costs carbon before it saves any: the card spells it out and the build button names the CO₂ you spend.
 // Pay-back = the year its cut (or removal) has made up for the CO₂ released to build it.
-function carbonBox(st,P,m,yrs){const up=P.upfront||0,cutY=P.id==='protect'?P.landCut*m:P.remove?P.remove:(P.cut||0)*m,ready=st.year+yrs,c=carbon(st);
+function carbonBox(st,P,m,yrs,rem){const up=P.upfront||0,cutY=P.id==='protect'?P.landCut*m:P.remove?(rem!=null?rem:P.remove):(P.cut||0)*m,ready=st.year+yrs,c=carbon(st);
  if(!up)return`<div class="cbox ok"><b>No CO₂ to build</b>${cutY>0?`<span>Cuts ${f2(cutY)} Gt a year from ${ready}</span>`:''}</div>`;
  const pay=cutY>0?ready+Math.ceil(up/cutY-1e-9):null,when=yrs>1?`${st.year}–${ready-1}`:`${st.year}`;
  const pb=pay==null?`<span class="mut">It doesn't cut CO₂ itself, so it never pays this back</span>`:pay<=CFG.end?`Pays it back by <b${pay-ready>10?' class="amb"':''}>${pay}</b>${pay-ready>10?' (slow)':''}: cuts ${f2(cutY)} Gt a year from ${ready}`:`<span class="coral">Doesn't pay it back by ${CFG.end}</span>: cuts only ${f2(cutY)} Gt a year from ${ready}`;
@@ -2059,13 +2084,14 @@ function confirmCard(i){const st=G.st,P=PJ[PLACE],h=HEX[i],f=S.fitOf(PLACE,i,G.s
  const jp=S.jobsPreview(st,PLACE,i);if(jp){if(jp.lost)rows.push(['Jobs',`<span class="coral">${jp.lost.toFixed(1)} million coal workers need new jobs</span>`]);else if(jp.gained>0.01)rows.push(['Jobs',`<span class="green">takes on ${jp.gained.toFixed(1)} million workers without a job${jp.near?', from next door':''}</span>`]);}
  if(PLACE==='repair'&&st.dmg[i])rows.push(['Damage',`${st.dmg[i].k==='fire'?'burned':'flooded'} in ${st.dmg[i].y}: +1 support when repaired`]);
  if(f[0]===2&&mf>1)rows.push(['Ground','<span class="green">best ground, +25%</span>']);
- const tv=PLACE==='repair'?null:tileVal(PLACE,i);if(tv&&tv.co2&&(P.cut||P.sink||P.landCut||P.remove)){const L=P.cut||P.sink||P.landCut||P.remove,k=tv.v/L;if(Math.abs(k-1)>0.01)rows.push(['Why this number',`<span class="mut">${f2(L)} Gt listed for an average spot${mf!==1&&P.id!=='protect'?` × ${f2(mf)} ground`:''}${P.id==='protect'?` × ${f2(mf)} (forest left to save here)`:''}${PWP(PLACE)?` × ${f2(pm)} local grid`:''}${!PWP(PLACE)&&Math.abs(k-mf)>0.01&&P.id!=='protect'?` × ${f2(k/(mf||1))} research and grid`:''} = <b>${f2(tv.v)} Gt</b></span>`])}
+ const tv=PLACE==='repair'?null:tileVal(PLACE,i);if(tv&&tv.co2&&(P.cut||P.sink||P.landCut||P.remove)){const L=P.cut||P.sink||P.landCut||P.remove,k=tv.v/L;if(PLACE!=='dacp'&&Math.abs(k-1)>0.01)rows.push(['Why this number',`<span class="mut">${f2(L)} Gt listed for an average spot${mf!==1&&P.id!=='protect'?` × ${f2(mf)} ground`:''}${P.id==='protect'?` × ${f2(mf)} (forest left to save here)`:''}${PWP(PLACE)?` × ${f2(pm)} local grid`:''}${!PWP(PLACE)&&Math.abs(k-mf)>0.01&&P.id!=='protect'?` × ${f2(k/(mf||1))} research and grid`:''} = <b>${f2(tv.v)} Gt</b></span>`])}
  rows.push(['Local warming',`<span>+${f1(hexLT(h,st.T))} °C here (world ${f2(st.T)} °C)${PLACE==='refor'||PLACE==='boreal'?'<span class="coral">: forests burn more often where it is hotter</span>':PLACE==='walls'?': hotter places flood more often':''}</span>`]);
+ if(PLACE==='dacp'&&tv)rows.push(['Store',`<span class="amb">promised ${f2(tv.v/S.storeExp(st))} Gt, likely ${f2(tv.v)}: most big stores fall short</span>`],['World limit',`${f1(S.storeCap(st.year+yrs))} Gt a year by ${st.year+yrs}, ${f1(S.dacPlanned(st))} planned`]);
  if(BEST.some(b=>b.i===i))rows.unshift(['','<b class="amb">★ One of the three best spots for this</b>']);
  if(gg!=null&&PWP(PLACE))rows.push(['Grid',`<span class="${pm>1.05?'green':pm<0.95?'coral':''}">${gg} g CO₂/kWh (${esc(S.GFROM[i])}): ${gridLine(PLACE,pm)}</span>`]);
  if(G.coop&&h.reg!==G.coop)rows.push(['Paid as',`<span class="amb">climate finance on ${RG[h.reg].name}'s land, +25%</span>`]);
  mods.forEach(md=>rows.push(['Next door',`<span class="${md.bad?'coral':'green'}">${md.t}</span>`]));
- return`<div class="lab">Build here?</div><h3>${esc(P.name.split(',')[0])}</h3><div class="sub">on ${esc(hexTitle(h))} · ${esc(hexSub(h))}</div><div class="rows" style="margin-top:8px">${rows.map(([a,b])=>`<div><span class="mut">${a}</span><span>${b}</span></div>`).join('')}</div>${why?'':carbonBox(st,P,m||1,yrs)}${why?'':`<div class="roadl">On the carbon road: ${roadLine(roadDelta(c=>S.build(c,PLACE,null,i),PLACE+':'+i))}</div>`}${why?`<div class="why">${esc(why)}</div>`:''}
+ return`<div class="lab">Build here?</div><h3>${esc(P.name.split(',')[0])}</h3><div class="sub">on ${esc(hexTitle(h))} · ${esc(hexSub(h))}</div><div class="rows" style="margin-top:8px">${rows.map(([a,b])=>`<div><span class="mut">${a}</span><span>${b}</span></div>`).join('')}</div>${why?'':carbonBox(st,P,m||1,yrs,tv&&tv.v)}${why?'':`<div class="roadl">On the carbon road: ${roadLine(roadDelta(c=>S.build(c,PLACE,null,i),PLACE+':'+i))}</div>`}${why?`<div class="why">${esc(why)}</div>`:''}
   <div class="cacts">${why?'':`<button class="pri" data-g="placeBuild">${P.upfront?`Spend ${f2(P.upfront)} Gt CO₂ · $${cost}bn`:`Build · $${cost}bn`}</button>`}<button data-g="placeNot">Not here</button></div>`}
 function placeBuild(){const st=G.st,i=SEL,pid=PLACE;if(i==null||!pid)return;if(!S.build(st,pid,null,i)){toast(S.canBuild(st,pid,null,i)||'Could not build here');return}
  const p=st.proj[st.proj.length-1],msg=`Started ${PJ[pid].name.split(',')[0].toLowerCase()} on ${hexTitle(HEX[i])}, ready ${p.done}${PJ[pid].upfront?`, releasing ${f2(PJ[pid].upfront)} Gt CO₂ while it's built`:''}.`;SEL=null;G.did.build=true;FC.sig='';

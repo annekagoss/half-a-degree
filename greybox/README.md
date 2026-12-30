@@ -24,4 +24,5 @@ Sim modules, added in this order:
 
 - `node greybox/headless-plan.js prototype/greybox.html 12`: no action and a strong plan to 2100 (warming, emissions, tips).
 - `node tests/headless-sim.js prototype/greybox.html`, `greybox/headless-hex.js`, `headless-coop.js` and `headless-support.js`: the older checks to 2050.
+- `node greybox/headless-store.js prototype/greybox.html`: CO₂ stores that fall short, the worldwide storage limit, and what a capture-only plan reaches.
 - `shoot_*.py`: Playwright walkthroughs that take screenshots of the screens (they expect the page at a fixed path).
